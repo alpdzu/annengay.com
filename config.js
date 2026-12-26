@@ -52,7 +52,7 @@ const SITE = {
     },
     {
       title: { en: "Why I own this domain", tr: "Bu domaini neden aldım" },
-      text: { en: "because funni.", tr: "komik." },
+      text: { en: "funny.", tr: "komik." },
       open: false,
     },
   ],
