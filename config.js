@@ -31,8 +31,8 @@ const SITE = {
     file: "assets/music.mp3",
     volume: 0.4,
     credit: {
-      en: "This song was made by my amazing friend, Cade. If you'd like to hear more of his music, check here:",
-      tr: "Bu şarkıyı harika arkadaşım Cade yaptı. Diğer müziklerini de dinlemek istersen buraya bak:",
+      en: "This song was made by my amazing and talented friend, Cade. If you'd like to hear more of his music, check here:",
+      tr: "Bu şarkıyı yetenekli arkadaşım Cade yaptı. Diğer müziklerini de dinlemek istersen buraya bak:",
     },
     creditLink: { label: "cademann.com", url: "https://cademann.com" },
   },
@@ -45,7 +45,7 @@ const SITE = {
     {
       title: { en: "About me", tr: "Hakkımda" },
       text: {
-        en: "Hello, I am Alp.\n\nA medicine student for ~2 years.\n\nI love playing Team Fortress 2 and Deadlock.\n\nIf you'd like to reach me, you can find me on Discord (@alpdzu) or email me at alpdzu@gmail.com.",
+        en: "Hello, I am Alp.\n\nA medicine student for ~2 years.\n\nI love playing Team Fortress 2 and Deadlock.\n\nIf you'd like to reach me, you can text me on Discord (@alpdzu) or email me at alpdzu@gmail.com.",
         tr: "Merhaba, ben Alp.\n\nYaklaşık 2 yıldır tıp öğrencisiyim.\n\nTeam Fortress 2 ve Deadlock oynamayı seviyorum.\n\nBana ulaşmak isterseniz discordumdan (@alpdzu) veya alpdzu@gmail.com mail adresimden ulaşabilirsiniz.",
       },
       open: true,
@@ -68,12 +68,12 @@ const SITE = {
   //          e.g. copy: "my_discord_name"
   links: [
     { icon: "link",      label: { en: "My other website", tr: "Diğer sitem" }, handle: "tuxdig.com", url: "https://tuxdig.com" },
-    { icon: "youtube",   label: { en: "YouTube (main)", tr: "YouTube (ana)" }, handle: "@alpdzu", url: "https://www.youtube.com/@alpdzu" },
-    { icon: "youtube",   label: { en: "YouTube (alt)", tr: "YouTube (yan)" }, handle: "@haerzo", url: "https://www.youtube.com/@haerzo/" },
+    { icon: "youtube",   label: { en: "YouTube (main)", tr: "YouTube (ana hesabım)" }, handle: "@alpdzu", url: "https://www.youtube.com/@alpdzu" },
+    { icon: "youtube",   label: { en: "YouTube (alt)", tr: "YouTube (yan hesabım)" }, handle: "@haerzo", url: "https://www.youtube.com/@haerzo/" },
     { icon: "instagram", label: "Instagram", handle: "@alpdzu", url: "https://www.instagram.com/alpdzu/" },
     { icon: "discord",   label: "Discord",   handle: "@alpdzu", copy: "alpdzu" },
     { icon: "steam",     label: "Steam",     handle: "alpdzu", url: "https://steamcommunity.com/id/alpdzu/" },
-    { icon: "roblox",    label: { en: "Roblox (main)", tr: "Roblox (ana)" }, handle: "@alpdzu", url: "https://www.roblox.com/users/11545611614/profile" },
-    { icon: "roblox",    label: { en: "Roblox (old)", tr: "Roblox (eski)" }, handle: "@haerzo", url: "https://www.roblox.com/users/97130231/profile" },
+    { icon: "roblox",    label: { en: "Roblox (main)", tr: "Roblox (ana hesabım)" }, handle: "@alpdzu", url: "https://www.roblox.com/users/11545611614/profile" },
+    { icon: "roblox",    label: { en: "Roblox (old)", tr: "Roblox (eski hesabım)" }, handle: "@haerzo", url: "https://www.roblox.com/users/97130231/profile" },
   ],
 };
