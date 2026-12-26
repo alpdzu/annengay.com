@@ -45,8 +45,8 @@ const SITE = {
     {
       title: { en: "About me", tr: "Hakkımda" },
       text: {
-        en: "Hello, I am Alp.\n\nA medicine student for ~2 years.\n\nI love playing Team Fortress 2 and Deadlock.\n\nIf you'd like to reach me, you can text me on Discord (@alpdzu) or email me at alpdzu@gmail.com.\n\nibonun yarrağı",
-        tr: "Merhaba, ben Alp.\n\nYaklaşık 2 yıldır tıp öğrencisiyim.\n\nTeam Fortress 2 ve Deadlock oynamayı seviyorum.\n\nBana ulaşmak isterseniz discordumdan (@alpdzu) veya alpdzu@gmail.com mail adresimden ulaşabilirsiniz.\n\nibonun yarrağı",
+        en: "Hello, I am Alp.\n\nA medicine student for ~2 years.\n\nI love playing Team Fortress 2 and Deadlock.\n\nIf you'd like to reach me, you can text me on Discord (@alpdzu) or email me at alpdzu@gmail.com.",
+        tr: "Merhaba, ben Alp.\n\nYaklaşık 2 yıldır tıp öğrencisiyim.\n\nTeam Fortress 2 ve Deadlock oynamayı seviyorum.\n\nBana ulaşmak isterseniz discordumdan (@alpdzu) veya alpdzu@gmail.com mail adresimden ulaşabilirsiniz.",
       },
       open: true,
     },
@@ -73,7 +73,5 @@ const SITE = {
     { icon: "instagram", label: "Instagram", handle: "@alpdzu", url: "https://www.instagram.com/alpdzu/" },
     { icon: "discord",   label: "Discord",   handle: "@alpdzu", copy: "alpdzu" },
     { icon: "steam",     label: "Steam",     handle: "alpdzu", url: "https://steamcommunity.com/id/alpdzu/" },
-    { icon: "roblox",    label: { en: "Roblox (main)", tr: "Roblox (ana hesabım)" }, handle: "@alpdzu", url: "https://www.roblox.com/users/11545611614/profile" },
-    { icon: "roblox",    label: { en: "Roblox (old)", tr: "Roblox (eski hesabım)" }, handle: "@haerzo", url: "https://www.roblox.com/users/97130231/profile" },
   ],
 };
