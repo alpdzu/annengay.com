@@ -10,7 +10,7 @@
 
 const SITE = {
   name: "alpᵈᶻᵘ",
-  tagline: { en: "", tr: "" },    // one short line under your name
+  tagline: "I Use CachyOS, btw.",   // one short line under your name, same in both languages
   avatar: "assets/avatar.png",    // put a picture in /assets and change this, e.g. "assets/me.png"
 
   // The first screen. Its click lets the browser play the music right away.
@@ -44,12 +44,15 @@ const SITE = {
   sections: [
     {
       title: { en: "About me", tr: "Hakkımda" },
-      text: { en: "", tr: "" },
+      text: {
+        en: "Hello, I am Alp.\nA medicine student for ~2 years.\nI love playing Team Fortress 2 and Deadlock.\nYou can mail me on alpdzu@gmail.com",
+        tr: "Merhaba, ben Alp.\nYaklaşık 2 yıldır tıp öğrencisiyim.\nTeam Fortress 2 ve Deadlock oynamayı çok seviyorum.\nBana alpdzu@gmail.com adresinden mail atabilirsin.",
+      },
       open: true,
     },
     {
       title: { en: "Why I own this domain", tr: "Bu domaini neden aldım" },
-      text: { en: "", tr: "" },
+      text: { en: "because funni.", tr: "komik." },
       open: false,
     },
   ],
