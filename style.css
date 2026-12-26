@@ -243,6 +243,10 @@ div.link { cursor: default; }
   text-underline-offset: 3px;
 }
 .song a:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; border-radius: 2px; }
+/* Phones: line up with the tighter link rows above */
+@media (max-width: 440px) {
+  .song { padding-inline: 28px; }
+}
 .song canvas { display: block; width: 100%; height: 56px; margin-top: 12px; }
 .time {
   display: flex;
