@@ -45,8 +45,8 @@ const SITE = {
     {
       title: { en: "About me", tr: "Hakkımda" },
       text: {
-        en: "Hello, I am Alp.\nA medicine student for ~2 years.\nI love playing Team Fortress 2 and Deadlock.\nYou can mail me on alpdzu@gmail.com",
-        tr: "Merhaba, ben Alp.\nYaklaşık 2 yıldır tıp öğrencisiyim.\nTeam Fortress 2 ve Deadlock oynamayı seviyorum.\nBana ulaşmak isterseniz discordumdan (@alpdzu) veya alpdzu@gmail.com mail adresimden ulaşabilirsiniz.",
+        en: "Hello, I am Alp.\n\nA medicine student for ~2 years.\n\nI love playing Team Fortress 2 and Deadlock.\n\nIf you'd like to reach me, you can find me on Discord (@alpdzu) or email me at alpdzu@gmail.com.",
+        tr: "Merhaba, ben Alp.\n\nYaklaşık 2 yıldır tıp öğrencisiyim.\n\nTeam Fortress 2 ve Deadlock oynamayı seviyorum.\n\nBana ulaşmak isterseniz discordumdan (@alpdzu) veya alpdzu@gmail.com mail adresimden ulaşabilirsiniz.",
       },
       open: true,
     },
