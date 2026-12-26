@@ -32,7 +32,7 @@ const SITE = {
     volume: 0.4,
     credit: {
       en: "This song was made by my amazing and talented friend, Cade. If you'd like to hear more of his music, check here:",
-      tr: "Bu şarkıyı yetenekli arkadaşım Cade yaptı. Diğer müziklerini de dinlemek istersen buraya bak:",
+      tr: "Bu şarkıyı yetenekli arkadaşım Cade yaptı. Diğer müziklerini de dinlemek istersen buraya bakabilirsin:",
     },
     creditLink: { label: "cademann.com", url: "https://cademann.com" },
   },
