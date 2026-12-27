@@ -1,4 +1,4 @@
-// Shared with ridges.js and heart.js.
+// Shared with the other scripts.
 const PAGE = {};
 
 (() => {
@@ -132,6 +132,32 @@ const PAGE = {};
       dd.textContent = t(value);
       return [dt, dd];
     }));
+  };
+
+  const showAlbum = () => {
+    const album = SITE.favoriteAlbum;
+    $("album").hidden = !album;
+    if (!album) return;
+    $("album-title").textContent = t(album.title);
+    $("album-name").textContent = album.name;
+    $("album-artist").textContent = album.artist;
+    $("album-note").textContent = t(album.note);
+    $("album-note").hidden = !t(album.note);
+    // Without a picture, or if it can't be loaded, the title is printed on the sleeve.
+    const cover = $("cover");
+    const print = () => {
+      const words = document.createElement("span");
+      words.setAttribute("aria-hidden", "true");
+      words.textContent = album.name.split(" ").join("\n");
+      cover.replaceChildren(words);
+    };
+    if (!album.cover) { print(); return; }
+    if (cover.querySelector("img")) return;
+    const picture = document.createElement("img");
+    picture.alt = "";
+    picture.addEventListener("error", print);
+    picture.src = album.cover;
+    cover.replaceChildren(picture);
   };
 
   // Favorite game, with numbers from Steam. Without them only the logo shows.
@@ -309,7 +335,6 @@ const PAGE = {};
     }, { passive: true });
     // Poke it and it squeezes its eyes shut, or wakes up for a moment.
     $("avatar").parentElement.addEventListener("click", () => {
-      PAGE.poke?.();
       close(resting === 1 ? 0.35 : 1);
       setTimeout(() => close(resting), resting === 1 ? 1600 : 420);
     });
@@ -639,6 +664,7 @@ const PAGE = {};
     $("tagline").textContent = t(SITE.tagline);
     $("tagline").hidden = !t(SITE.tagline);
     showFetch();
+    showAlbum();
     showGame();
     showPresence();
     showClock();
@@ -680,13 +706,12 @@ const PAGE = {};
     button.addEventListener("click", () => setLang(button.dataset.lang));
   }
 
-  // What the background and the heart monitor need from this file.
+  // What the background needs from this file.
   Object.defineProperties(PAGE, Object.getOwnPropertyDescriptors({
     music,
     get lang() { return lang; },
-    // online, idle, dnd or offline, and whether a game is running
+    // online, idle, dnd or offline
     get status() { return presence ? presence.discord_status : "online"; },
-    get gaming() { return (presence?.activities || []).some((a) => a.type === 0); },
   }));
 
   if (SITE.avatar) $("avatar").src = SITE.avatar;
