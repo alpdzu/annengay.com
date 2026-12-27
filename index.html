@@ -159,12 +159,19 @@
       </div>
     </section>
 
-    <section class="card heart" id="heart" hidden>
-      <h2 id="heart-title"></h2>
-      <p class="rate"><strong id="rate">70</strong> <span id="rate-unit"></span>
-        <button type="button" id="listen"><svg id="rate-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.500 2 12 2 8a5.200 5.200 0 0 1 10-2.200A5.200 5.200 0 0 1 22 8c0 4-3 7.500-10 13Z"/></svg></button></p>
-      <div class="trace"><canvas id="trace" aria-hidden="true"></canvas></div>
-      <p class="rhythm" id="rhythm"></p>
+    <section class="card album" id="album" hidden>
+      <h2 id="album-title"></h2>
+      <div class="shelf">
+        <div class="sleeve">
+          <div class="record spin" aria-hidden="true"></div>
+          <div class="cover" id="cover"></div>
+        </div>
+      </div>
+      <div>
+        <p class="album-name" id="album-name"></p>
+        <p class="album-artist" id="album-artist"></p>
+        <p class="album-note" id="album-note"></p>
+      </div>
     </section>
   </main>
 
@@ -188,7 +195,6 @@
   <script src="ridges.js"></script>
   <script src="smoke.js"></script>
   <script src="egg.js"></script>
-  <script src="heart.js"></script>
   <script src="classes.js"></script>
 </body>
 </html>

@@ -44,7 +44,6 @@
     async soldier() {
       const [x, y] = middle(bear());
       PAGE.ripple?.(x, y + 60, 1.8);
-      PAGE.poke?.();
       number("-41", x + 64, y);
       await bear().animate([{ transform: "none" }, { transform: "translateY(-120px) rotate(-14deg)", easing: "cubic-bezier(.4, 0, 1, 1)" }, { transform: "none" }],
         { duration: 1100, easing: "cubic-bezier(0, .6, .4, 1)" }).finished;
@@ -53,7 +52,6 @@
     // Bonk
     async scout() {
       spin(16, 2600);
-      PAGE.poke?.();
       const eyes = $("eyes").firstElementChild;
       await eyes.animate([{ transform: "translate(-4px, 0)" }, { transform: "translate(4px, 0)" }],
         { duration: 110, iterations: 22, direction: "alternate" }).finished;
@@ -90,7 +88,6 @@
     },
     async medic() {
       const [x, y] = middle(bear());
-      PAGE.soothe?.();
       for (let i = 0; i < 12; i++) {
         const size = some(12, 22), side = some(-64, 64);
         throwOut(CROSS, x + side, y + some(10, 44), size, [{ opacity: 0, transform: "none" }, { opacity: 1, offset: 0.2 }, { opacity: 0, transform: `translateY(${-some(70, 130)}px)` }], { duration: some(1100, 1700) });

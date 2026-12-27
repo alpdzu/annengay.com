@@ -47,10 +47,6 @@ const SITE = {
   // Discord, and close while you are offline. false shows the plain picture above.
   liveBear: true,
 
-  // The bear's heart monitor under the fastfetch box. It is calm while you are online,
-  // slow while you sleep, fast in a game or when someone pokes the bear. false removes it.
-  heart: true,
-
   // The bear sleeps on the first screen and wakes up when someone enters.
   sleepyEnter: true,
 
@@ -107,6 +103,18 @@ const SITE = {
     name: "Team Fortress 2",
     image: "assets/tf2.png",
     classes: 6,   // how many of your most played classes to show
+  },
+
+  // The album box under the fastfetch box. Set to null for no box.
+  //   cover  put a picture in /assets and write it here, e.g. "assets/album.jpg".
+  //          Leave it "" and the title is printed on a plain sleeve instead.
+  //   note   one small line under the artist (optional)
+  favoriteAlbum: {
+    title: { en: "My Favorite Album:", tr: "En Sevdiğim Albüm:" },
+    name: "Good Ass Job",
+    artist: "Pastelle Collective",
+    cover: "",
+    note: { en: "15 songs, 66 minutes", tr: "15 şarkı, 66 dakika" },
   },
 
   // Text sections. Click a title to open or close it.
