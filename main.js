@@ -245,12 +245,18 @@ const PAGE = {};
   };
   const setUpPresence = () => {
     if (!SITE.discordId) return;
+    let failed = 0;
     const update = async () => {
       if (document.hidden) return;
       try {
         const answer = await fetch("https://api.lanyard.rest/v1/users/" + encodeURIComponent(SITE.discordId));
-        presence = answer.ok ? (await answer.json()).data : null;
-      } catch { presence = null; }
+        if (!answer.ok) throw new Error(answer.status);
+        presence = (await answer.json()).data;
+        failed = 0;
+      } catch {
+        // One lost answer is no news. After three in a row the status is too old to show.
+        if (++failed >= 3) presence = null;
+      }
       showPresence();
       showGame();
     };
@@ -549,7 +555,10 @@ const PAGE = {};
     // iPhones don't let a page change the volume, so they get no slider.
     if (Math.abs(music.volume - SITE.music.volume) < 0.01) {
       const slider = $("volume");
-      try { music.volume = Number(localStorage.getItem("volume")) || SITE.music.volume; } catch { /* keep the default */ }
+      try {
+        const saved = localStorage.getItem("volume");
+        if (saved !== null && saved >= 0 && saved <= 1) music.volume = Number(saved);
+      } catch { /* keep the default */ }
       const paint = () => slider.style.setProperty("--fill", slider.value + "%");
       slider.value = Math.round(music.volume * 100);
       paint();
