@@ -169,13 +169,14 @@
 
   const run = (line) => {
     line = line.trim();
+    if (vim) line = line.replace(/^:/, "");
     const echo = document.createElement("p");
     echo.className = "ran";
     echo.textContent = (vim ? ":" : "~> ") + line;
     output.append(echo);
     if (line) { if (past.at(-1) !== line) past.push(line); at = past.length; }
     if (vim) {
-      if (/^:?(q|wq|x|qa)!?$/.test(line)) { vim = false; $("prompt").textContent = "~>"; print(text().vimOut); }
+      if (/^(q|wq|x|qa)!?$/.test(line)) { vim = false; $("prompt").textContent = "~>"; print(text().vimOut); }
       else if (line) print(text().vimStuck);
     } else if (line) {
       let [name, ...rest] = line.split(/\s+/);

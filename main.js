@@ -205,17 +205,15 @@ const PAGE = {};
       slow = setTimeout(() => spin?.updatePlaybackRate(1), crit ? 1100 : 500);
     });
   };
-  const setUpGame = async () => {
+  const setUpGame = () => {
     if (!SITE.favoriteGame) return;
-    // The fresh numbers, or the copy that came with the site if those can't be read.
-    for (const url of ["https://raw.githubusercontent.com/alpdzu/annengay.com/data/tf2.json", "tf2.json"]) {
-      try {
-        const answer = await fetch(url);
-        if (!answer.ok) continue;
-        tf2 = await answer.json();
+    // The copy that came with the site shows at once; the fresh numbers replace it.
+    for (const url of ["tf2.json", "https://raw.githubusercontent.com/alpdzu/annengay.com/data/tf2.json"]) {
+      fetch(url).then((answer) => answer.ok ? answer.json() : null).then((data) => {
+        if (!data || tf2 && tf2.updated >= data.updated) return;
+        tf2 = data;
         showGame();
-        return;
-      } catch { /* try the next one */ }
+      }).catch(() => { /* the other one may still work */ });
     }
   };
 
@@ -284,6 +282,7 @@ const PAGE = {};
     mood = (status) => {
       resting = status === "offline" ? 1 : status === "idle" ? 0.45 : 0;
       close(resting);
+      eyes.parentElement.classList.toggle("asleep", resting === 1);
     };
     // The plain picture stays until all parts are there.
     Promise.all(parts).then(() => { $("avatar").src = "assets/bear.png"; eyes.hidden = false; }, () => {});

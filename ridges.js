@@ -72,7 +72,7 @@
       const spread = Math.max(width, 700) * (1.02 + 0.45 * near);
       const left = (width - spread) / 2;
       const row = rows[r];
-      pen.beginPath();
+      const line = new Path2D();
       for (let i = 0; i < POINTS; i++) {
         const x = left + i / (POINTS - 1) * spread;
         let up = row[i] * tall;
@@ -81,12 +81,15 @@
           const off = (far - (now - wave.start) * 0.75) / 70;
           if (off > -3 && off < 3) up += Math.exp(-off * off) * 26 * wave.power * (0.35 + near) * wave.left;
         }
-        i ? pen.lineTo(x, y - up) : pen.moveTo(x, y - up);
+        line.lineTo(x, y - up);
       }
-      pen.globalAlpha = 1;
-      pen.fill();
+      // Black below the line, so a near hill hides the ones behind it
+      const body = new Path2D(line);
+      body.lineTo(left + spread, y + 80);
+      body.lineTo(left, y + 80);
+      pen.fill(body);
       pen.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, near * 5) * (0.07 + 0.25 * near)})`;
-      pen.stroke();
+      pen.stroke(line);
     }
   };
 

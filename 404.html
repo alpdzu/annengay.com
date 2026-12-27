@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Not here, alpᵈᶻᵘ</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B0B0C">
+  <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="96x96">
+  <style>
+    @font-face { font-family: "Cantarell"; src: url("/assets/cantarell.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100vh; min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 32px 16px; background: #0B0B0C; color: #FFFFFF; font: 400 16px/1.5 "Cantarell", system-ui, sans-serif; text-align: center; }
+    .bear { position: relative; width: 160px; height: 160px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
+    .bear img { display: block; width: 100%; height: 100%; }
+    /* Closed eyes: the fur colour in the shape of the eyes */
+    .bear i { position: absolute; inset: 0; background: #3C3C3C; -webkit-mask: url("/assets/bear-eyes.png") center / 100% 100%; mask: url("/assets/bear-eyes.png") center / 100% 100%; }
+    h1 { font-size: 28px; font-weight: 700; line-height: 1.2; }
+    p { color: #B9B9BA; font: 14px/20px ui-monospace, "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; }
+    a { padding: 12px 20px; border-radius: 12px; background: #FFFFFF; color: #0B0B0C; font-weight: 700; text-decoration: none; }
+    a:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 4px; }
+  </style>
+</head>
+<body>
+  <div class="bear"><img src="/assets/bear.png" alt="A sleeping bear" width="160" height="160"><i></i></div>
+  <h1 id="title">Nothing here but a sleeping bear</h1>
+  <p id="path"></p>
+  <a id="home" href="/">Go to the main page</a>
+  <script>
+    let lang;
+    try { lang = localStorage.getItem("lang"); } catch { /* private mode */ }
+    const path = location.pathname.slice(0, 60);
+    document.getElementById("path").textContent = "cat: " + path + ": No such file or directory";
+    if (lang === "tr") {
+      document.documentElement.lang = "tr";
+      document.getElementById("title").textContent = "Burada uyuyan bir ayıdan başka bir şey yok";
+      document.getElementById("path").textContent = "cat: " + path + ": Böyle bir dosya yok";
+      document.getElementById("home").textContent = "Ana sayfaya git";
+    }
+  </script>
+</body>
+</html>
