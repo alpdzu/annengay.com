@@ -252,8 +252,10 @@ summary::after {
   border-width: 0 2px 2px 0;
   rotate: 45deg;
   translate: 0 -2px;
+  transition: rotate .32s cubic-bezier(.3, 0, .2, 1), translate .32s cubic-bezier(.3, 0, .2, 1);
 }
-details[open] summary::after { rotate: 225deg; translate: 0 2px; }
+.fold { overflow: hidden; }
+details[open]:not(.closing) summary::after { rotate: 225deg; translate: 0 2px; }
 details p {
   padding: 4px 12px 20px;
   white-space: pre-line;
@@ -474,7 +476,7 @@ div.link { cursor: default; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .link, .enter span { transition: none; }
+  .link, .enter span, summary::after { transition: none; }
   .spin { animation: none; }
   .entering .card, .entering [data-step] { animation: none; }
 }

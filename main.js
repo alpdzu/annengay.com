@@ -212,6 +212,31 @@
     document.addEventListener("visibilitychange", update);
   };
 
+  // Opens and closes a section softly. A click halfway turns it around from there.
+  const glide = (box, title, fold) => {
+    let moving = null;
+    title.addEventListener("click", (event) => {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      event.preventDefault();
+      const opening = !box.open || box.classList.contains("closing");
+      const from = box.open ? fold.offsetHeight : 0;
+      const seen = box.open ? getComputedStyle(fold).opacity : 0;
+      moving?.cancel();
+      box.open = true;
+      box.classList.toggle("closing", !opening);
+      moving = fold.animate(
+        [{ height: from + "px", opacity: seen },
+          { height: (opening ? fold.scrollHeight : 0) + "px", opacity: opening ? 1 : 0 }],
+        { duration: 320, easing: "cubic-bezier(.3, 0, .2, 1)", fill: "both" });
+      moving.onfinish = () => {
+        if (!opening) box.open = false;
+        box.classList.remove("closing");
+        moving.cancel();
+        moving = null;
+      };
+    });
+  };
+
   const sectionBox = (section) => {
     const box = document.createElement("details");
     box.open = Boolean(section.open);
@@ -222,7 +247,11 @@
     const text = document.createElement("p");
     fill(text, sectionText(section), UI[lang].noText);
     text.replaceChildren(...richText(text.textContent));
-    box.append(title, text);
+    const fold = document.createElement("div");
+    fold.className = "fold";
+    fold.append(text);
+    box.append(title, fold);
+    glide(box, title, fold);
     return box;
   };
 
