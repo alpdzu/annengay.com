@@ -241,9 +241,11 @@
     if (!asleep) round(12.8, -14.6 + nod, 0.9, 1.1);
     pen.restore();
     if (asleep) {
+      pen.save();
       pen.fillStyle = "rgba(255, 255, 255, .6)";
       pen.font = '700 12px "Cantarell", sans-serif';
       pen.fillText("z", x + walker.way * 22, y - 22 - (performance.now() / 120 % 10));
+      pen.restore();
     }
   };
 
@@ -299,6 +301,7 @@
       const body = new Path2D(line);
       body.lineTo(left + spread, y + 80);
       body.lineTo(left, y + 80);
+      pen.fillStyle = BLACK;   // set for every row, whatever was drawn before it
       pen.fill(body);
       pen.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, near * 5) * (0.07 + 0.25 * near)})`;
       pen.stroke(line);
