@@ -46,7 +46,7 @@ const SITE = {
   // of its picture. Add or delete lines freely.
   //   whole   true = show the whole picture instead of filling the screen with it
   easterEggs: [
-    { word: "nigga", image: "assets/egg.webp" },
+    { word: "alpdzu", image: "assets/egg.webp" },
     { word: "steamsad", image: "assets/steamsad.webp", whole: true },
   ],
 
