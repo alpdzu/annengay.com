@@ -1,3 +1,6 @@
+// Shared with ridges.js and terminal.js.
+const PAGE = {};
+
 (() => {
   const $ = (id) => document.getElementById(id);
   // Empty fields are only shown while you preview the page on your own computer.
@@ -11,6 +14,7 @@
       seek: "Song position", volume: "Volume",
       musicOn: "Play music", musicOff: "Mute music", song: "About the song",
       online: "Online", idle: "Idle", dnd: "Do not disturb", offline: "Offline",
+      mine: "{} for me", updated: "Updated {}", playing: "Playing right now", hit: "Hit the logo", minutes: "min",
       doing: ["Playing {}", "Streaming {}", "Listening to {}", "Watching {}", "", "Competing in {}"],
     },
     tr: {
@@ -19,6 +23,7 @@
       seek: "Şarkının konumu", volume: "Ses düzeyi",
       musicOn: "Müziği aç", musicOff: "Müziği kapat", song: "Şarkı hakkında",
       online: "Çevrimiçi", idle: "Boşta", dnd: "Rahatsız etmeyin", offline: "Çevrimdışı",
+      mine: "Bende saat {}", updated: "{} güncellendi", playing: "Şu an oynuyorum", hit: "Logoya vur", minutes: "dk",
       doing: ["{} oynuyor", "{} yayınlıyor", "{} dinliyor", "{} izliyor", "", "{} yarışında"],
     },
   };
@@ -138,7 +143,9 @@
     const ui = UI[lang];
     $("game-title").textContent = t(game.title);
     $("game-logo").src = game.image;
-    $("game-name").textContent = game.name;
+    $("hit").setAttribute("aria-label", ui.hit);
+    const playing = (presence?.activities || []).some((a) => a.type === 0 && a.name === game.name);
+    $("game-name").textContent = playing ? ui.playing : game.name;
     $("game-stats").hidden = !tf2;
     if (!tf2) return;
 
@@ -163,6 +170,40 @@
       bar.append(make("i", ""), make("span", hours(one.hours)));
       return [make("dt", one.name), bar];
     }));
+    $("game-updated").textContent = ui.updated.replace("{}", ago(tf2.updated));
+  };
+  const ago = (when) => {
+    const minutes = Math.min(0, (Date.parse(when) - Date.now()) / 60000);
+    const say = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+    if (minutes > -60) return say.format(Math.round(minutes), "minute");
+    if (minutes > -1440) return say.format(Math.round(minutes / 60), "hour");
+    return say.format(Math.round(minutes / 1440), "day");
+  };
+
+  // Click the game's logo: a hit number pops out, sometimes a critical one.
+  const setUpHits = () => {
+    const button = $("hit"), logo = $("game-logo");
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    let slow;
+    button.addEventListener("click", () => {
+      const crit = Math.random() < 0.12;
+      const number = document.createElement("span");
+      number.className = crit ? "damage crit" : "damage";
+      number.setAttribute("aria-hidden", "true");
+      // Pyro's flare gun: 30 damage, 90 on a critical hit.
+      number.textContent = crit ? "CRITICAL HIT!\n-90" : "-30";
+      number.style.left = 30 + Math.random() * 40 + "%";
+      button.append(number);
+      number.animate(still.matches
+        ? [{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }]
+        : [{ opacity: 1, translate: "-50% 0" }, { opacity: 1, offset: 0.6 }, { opacity: 0, translate: "-50% -56px" }],
+      { duration: crit ? 1300 : 900, easing: "cubic-bezier(.22, 1, .36, 1)" }).onfinish = () => number.remove();
+      if (still.matches) return;
+      const spin = logo.getAnimations().find((a) => a.animationName === "spin");
+      spin?.updatePlaybackRate(crit ? 14 : 6);
+      clearTimeout(slow);
+      slow = setTimeout(() => spin?.updatePlaybackRate(1), crit ? 1100 : 500);
+    });
   };
   const setUpGame = async () => {
     if (!SITE.favoriteGame) return;
@@ -187,14 +228,21 @@
     const now = example
       ? { discord_status: "online", activities: [{ type: 0, name: "Deadlock" }] }
       : presence;
+    mood(now ? now.discord_status : "online");
     $("dot").hidden = $("presence").hidden = !now;
     if (!now) return;
     const status = ["online", "idle", "dnd"].includes(now.discord_status) ? now.discord_status : "offline";
     const activity = (now.activities || []).find((a) => a.name && ui.doing[a.type]);
     const what = activity && (activity.type === 2 && activity.details ? activity.details : activity.name);
     $("dot").dataset.status = status;
+    // How long a game has been running. Songs and videos restart too often for that.
+    const start = activity?.type === 0 && activity.timestamps?.start;
+    const minutes = start ? Math.floor((Date.now() - start) / 60000) : 0;
+    const time = minutes >= 60 ? Math.floor(minutes / 60) + " " + ui.h + " " + (minutes % 60) + " " + ui.minutes
+      : minutes + " " + ui.minutes;
     $("presence").replaceChildren(icon("discord"),
-      ui[status] + (activity ? " · " + ui.doing[activity.type].replace("{}", () => what) : ""));
+      ui[status] + (activity ? " · " + ui.doing[activity.type].replace("{}", () => what) : "") +
+      (minutes > 0 ? " · " + time : ""));
     $("presence").classList.toggle("empty", example);
   };
   const setUpPresence = () => {
@@ -206,10 +254,59 @@
         presence = answer.ok ? (await answer.json()).data : null;
       } catch { presence = null; }
       showPresence();
+      showGame();
     };
     update();
     setInterval(update, 30000);
     document.addEventListener("visibilitychange", update);
+  };
+
+  const myTime = () => new Date().toLocaleTimeString(lang === "tr" ? "tr" : "en-GB",
+    { timeZone: SITE.timeZone, hour: "2-digit", minute: "2-digit" });
+  const showClock = () => {
+    $("clock").hidden = !SITE.timeZone;
+    if (SITE.timeZone) $("clock").textContent = UI[lang].mine.replace("{}", myTime());
+  };
+
+  // The bear: its eyes follow the cursor and blink, and it sleeps when Discord says offline.
+  let mood = () => {};
+  const setUpBear = () => {
+    if (!SITE.liveBear || SITE.avatar !== "assets/avatar.png") return;
+    const eyes = $("eyes"), pupils = eyes.firstElementChild, lid = eyes.lastElementChild;
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const parts = ["assets/bear.png", "assets/bear-pupils.png", "assets/bear-eyes.png"].map((src) => {
+      const image = new Image();
+      image.src = src;
+      return image.decode();
+    });
+    let resting = 0;   // how far the lids are closed: 0 open, 1 asleep
+    const close = (part) => { lid.style.transform = `translateY(${(part - 1) * 100}%)`; };
+    mood = (status) => {
+      resting = status === "offline" ? 1 : status === "idle" ? 0.45 : 0;
+      close(resting);
+    };
+    // The plain picture stays until all parts are there.
+    Promise.all(parts).then(() => { $("avatar").src = "assets/bear.png"; eyes.hidden = false; }, () => {});
+
+    const blink = () => {
+      setTimeout(blink, 3000 + Math.random() * 5000);
+      if (document.hidden || still.matches || resting === 1) return;
+      close(1);
+      setTimeout(() => close(resting), 130);
+    };
+    setTimeout(blink, 3000);
+    addEventListener("pointermove", (event) => {
+      if (still.matches) return;
+      const box = eyes.getBoundingClientRect();
+      const x = event.clientX - box.left - box.width / 2, y = event.clientY - box.top - box.height / 2;
+      const far = Math.hypot(x, y) || 1, reach = Math.min(1, far / 160);
+      pupils.style.transform = `translate(${x / far * reach * 3}px, ${y / far * reach * 3}px)`;
+    }, { passive: true });
+    // Poke it and it squeezes its eyes shut, or wakes up for a moment.
+    $("avatar").parentElement.addEventListener("click", () => {
+      close(resting === 1 ? 0.35 : 1);
+      setTimeout(() => close(resting), resting === 1 ? 1600 : 420);
+    });
   };
 
   // Opens and closes a section softly. A click halfway turns it around from there.
@@ -433,7 +530,7 @@
           source.connect(context.destination);
           source.connect(node);
           samples = new Float32Array(node.fftSize);
-          analyser = node;
+          analyser = PAGE.analyser = node;
         }
         animate();
       } catch { /* no wave, the music still plays */ }
@@ -461,6 +558,18 @@
       slider.addEventListener("change", () => {
         try { localStorage.setItem("volume", String(music.volume)); } catch { /* private mode */ }
         if (!wanted && music.volume) $("sound").click(); // turning it up also unmutes
+      });
+    }
+    PAGE.setVolume = (part) => {
+      music.volume = part;
+      $("volume").value = Math.round(part * 100);
+      $("volume").dispatchEvent(new Event("input"));
+      $("volume").dispatchEvent(new Event("change"));
+    };
+    if (SITE.music.creditLink && "mediaSession" in navigator && window.MediaMetadata) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: document.title, artist: t(SITE.music.creditLink.label),
+        artwork: [{ src: new URL("assets/avatar.png", location.href).href, sizes: "384x384", type: "image/png" }],
       });
     }
     music.src = SITE.music.file;
@@ -504,6 +613,7 @@
       steps.forEach((el, i) => { el.dataset.step = ""; el.style.setProperty("--i", i); });
       root.classList.add("entering");
       root.classList.remove("waiting");
+      PAGE.ripple?.(innerWidth / 2, innerHeight / 2, 1.6);
       setTimeout(() => root.classList.remove("entering"), 1200 + steps.length * 50);
     };
     if (entered) { reveal(); return; }
@@ -528,6 +638,7 @@
     showFetch();
     showGame();
     showPresence();
+    showClock();
     $("seek").setAttribute("aria-label", UI[lang].seek);
     $("volume").setAttribute("aria-label", UI[lang].volume);
     $("sections").replaceChildren(
@@ -552,19 +663,39 @@
     }
   };
 
+  const setLang = (next) => {
+    if (next === lang) return;
+    lang = next;
+    try { localStorage.setItem("lang", lang); } catch { /* private mode */ }
+    render();
+    // The new words fade in, so the switch is not a hard cut.
+    for (const card of document.querySelectorAll(".card:not(.term)")) {
+      for (const part of card.children) part.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
+    }
+    PAGE.onLang?.();
+  };
   for (const button of $("lang").children) {
-    button.addEventListener("click", () => {
-      lang = button.dataset.lang;
-      try { localStorage.setItem("lang", lang); } catch { /* private mode */ }
-      render();
-    });
+    button.addEventListener("click", () => setLang(button.dataset.lang));
   }
+
+  // What the terminal and the background need from this file.
+  Object.defineProperties(PAGE, Object.getOwnPropertyDescriptors({
+    t, setLang, myTime, sectionText, copyText, music,
+    get lang() { return lang; },
+    get tf2() { return tf2; },
+    get status() { return presence && UI[lang][presence.discord_status]; },
+    // true plays, false mutes
+    setMusic(on) { if (music && music.paused === on) $("sound").click(); },
+  }));
 
   if (SITE.avatar) $("avatar").src = SITE.avatar;
   else $("avatar").remove();
+  setUpBear();
   render();
+  setInterval(showClock, 5000);
   setUpPresence();
   setUpGame();
+  setUpHits();
   setUpEnter();
   if (music) setUpMusic();
 })();

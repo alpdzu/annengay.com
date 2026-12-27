@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>alpᵈᶻᵘ</title>
-  <meta name="description" content="All my links in one place.">
+  <meta name="description" content="Alp's page: links, a song by Cade and a lot of Team Fortress 2.">
   <meta name="theme-color" content="#0B0B0C">
   <meta property="og:title" content="alpᵈᶻᵘ">
-  <meta property="og:description" content="All my links in one place.">
+  <meta property="og:description" content="Links, a song by Cade and a lot of Team Fortress 2.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://annengay.com/">
   <meta property="og:image" content="https://annengay.com/assets/preview.png">
@@ -20,6 +20,7 @@
   <link rel="icon" href="assets/favicon.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/cantarell.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://api.lanyard.rest" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script>document.documentElement.classList.add("waiting");</script>
 </head>
@@ -55,6 +56,7 @@
   </svg>
 
   <div class="backdrop" aria-hidden="true">
+    <canvas id="ridges"></canvas>
     <canvas id="smoke"></canvas>
   </div>
 
@@ -64,10 +66,12 @@
     <div class="card profile">
       <div class="pic">
         <img class="avatar" id="avatar" src="assets/avatar.png" alt="" width="96" height="96">
+        <span class="eyes" id="eyes" aria-hidden="true" hidden><i class="pupils"></i><i class="lid"></i></span>
         <span class="dot" id="dot" hidden></span>
       </div>
       <h1 id="name">alp<sup>dzu</sup></h1>
       <p class="presence" id="presence" hidden></p>
+      <p class="clock" id="clock" hidden></p>
       <p class="tagline" id="tagline" hidden></p>
       <div class="sections" id="sections"></div>
       <ul class="links" id="links" aria-label="Links"></ul>
@@ -89,12 +93,13 @@
 
     <section class="card game" id="game" hidden>
       <h2 id="game-title"></h2>
-      <img class="spin" id="game-logo" alt="" width="104" height="104">
+      <button class="hit" id="hit" type="button"><img class="spin" id="game-logo" alt="" width="104" height="104"></button>
       <p class="game-name" id="game-name"></p>
       <div id="game-stats" hidden>
         <dl class="game-rows" id="game-rows"></dl>
         <p class="game-most" id="game-most"></p>
         <dl class="game-classes" id="game-classes"></dl>
+        <p class="game-updated" id="game-updated"></p>
       </div>
     </section>
 
@@ -143,6 +148,19 @@
         <p class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></p>
       </div>
     </section>
+
+    <section class="card term" id="term" aria-label="Terminal" hidden>
+      <div class="screen" id="screen">
+        <div id="output" role="log"></div>
+        <form class="line" id="line" autocomplete="off">
+          <label for="command" id="prompt">~&gt;</label>
+          <span class="field">
+            <span class="ghost" id="ghost" aria-hidden="true"></span>
+            <input id="command" type="text" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+          </span>
+        </form>
+      </div>
+    </section>
   </main>
 
   <p class="status" id="status" role="status"></p>
@@ -162,7 +180,9 @@
 
   <script src="config.js"></script>
   <script src="main.js"></script>
+  <script src="ridges.js"></script>
   <script src="smoke.js"></script>
   <script src="egg.js"></script>
+  <script src="terminal.js"></script>
 </body>
 </html>

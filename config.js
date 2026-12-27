@@ -39,6 +39,20 @@ const SITE = {
   // Set to "" to skip it and go straight to the page.
   enter: { en: "Click to enter", tr: "Girmek için tıkla" },
 
+  // The time where you are, under your Discord status. Set to "" to hide it.
+  // It tells visitors which part of the world you live in.
+  timeZone: "Europe/Istanbul",
+
+  // The bear's eyes follow the cursor and blink, get sleepy while you are idle on
+  // Discord, and close while you are offline. false shows the plain picture above.
+  liveBear: true,
+
+  // A small terminal visitors can type in. false removes it.
+  terminal: true,
+
+  // Lines behind the page that move with the song. false turns them off.
+  ridges: true,
+
   // White smoke that follows the cursor. false turns it off.
   smoke: true,
 
