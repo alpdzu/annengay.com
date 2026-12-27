@@ -42,9 +42,13 @@ const SITE = {
   // White smoke that follows the cursor. false turns it off.
   smoke: true,
 
-  // Easter egg: typing this word on the page starts a fast slideshow.
-  // Set word to "" to turn it off.
-  easterEgg: { word: "alpdzu", image: "assets/egg.webp" },
+  // Easter eggs: typing one of these words on the page starts a fast slideshow
+  // of its picture. Add or delete lines freely.
+  //   whole   true = show the whole picture instead of filling the screen with it
+  easterEggs: [
+    { word: "alpdzu", image: "assets/egg.webp" },
+    { word: "steamsad", image: "assets/steamsad.webp", whole: true },
+  ],
 
   // Background music, on repeat. volume goes from 0 (silent) to 1 (full).
   // Visitors can change the volume; this is where it starts.

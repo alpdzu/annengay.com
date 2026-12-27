@@ -463,8 +463,10 @@ div.link { cursor: default; }
   background: var(--black);
   cursor: pointer;
 }
-.egg div { position: absolute; inset: 0; overflow: hidden; }
+.egg div { position: absolute; inset: 0; overflow: hidden; background: var(--black); }
 .egg img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Zooms in on the upper part, where the face is */
+.egg.whole img { object-fit: contain; transform-origin: 50% 30%; }
 
 /* Keep the switch clear of the last link on narrow screens */
 @media (max-width: 720px) {

@@ -1,8 +1,9 @@
-// Easter egg: type the secret word anywhere on the page and the picture takes
+// Easter eggs: type a secret word anywhere on the page and its picture takes
 // over the screen as a fast slideshow. Click or press Escape to stop it.
 (() => {
-  const egg = SITE.easterEgg;
-  if (!egg || !egg.word) return;
+  const eggs = (SITE.easterEggs || []).filter((egg) => egg.word)
+    .map((egg) => ({ ...egg, word: egg.word.toLowerCase() }));
+  if (!eggs.length) return;
 
   const MOVE = 330;   // milliseconds a slide takes to fly in
   const HOLD = 270;   // milliseconds it stays before the next one
@@ -27,18 +28,18 @@
   const at = ([x, y], far = 100) => `translate(${x * far}%, ${y * far}%)`;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-  let picture = null, stop = null;
-  const load = () => {
-    if (picture) return;
-    picture = new Image();
-    picture.src = egg.image;
+  let stop = null;
+  const load = (egg) => {
+    if (egg.picture) return;
+    egg.picture = new Image();
+    egg.picture.src = egg.image;
   };
   const wait = (ms, signal) => new Promise((done) => {
     const timer = setTimeout(done, ms);
     signal.addEventListener("abort", () => { clearTimeout(timer); done(); });
   });
 
-  const makeSlide = ({ zoom = 1, flip = false }) => {
+  const makeSlide = (picture, { zoom = 1, flip = false }) => {
     const slide = document.createElement("div");
     const img = picture.cloneNode();
     img.alt = "";
@@ -51,28 +52,29 @@
     return slide;
   };
 
-  const play = async () => {
+  const play = async (egg) => {
     if (stop) return;
     const ending = new AbortController();
     const { signal } = ending;
     stop = () => ending.abort();
-    load();
-    try { await picture.decode(); } catch { stop = picture = null; return; }
+    load(egg);
+    const { picture } = egg;
+    try { await picture.decode(); } catch { stop = egg.picture = null; return; }
 
     const stage = document.createElement("div");
-    stage.className = "egg";
+    stage.className = egg.whole ? "egg whole" : "egg";
     stage.setAttribute("aria-hidden", "true");
     stage.addEventListener("click", stop);
     document.body.append(stage);
 
     if (still.matches) {
-      stage.append(makeSlide({}));
+      stage.append(makeSlide(picture, {}));
       await wait(3000, signal);
     } else {
       let last = null;
       for (const slide of SLIDES) {
         if (signal.aborted) break;
-        const next = makeSlide(slide), from = OFFSET[slide.from], old = last;
+        const next = makeSlide(picture, slide), from = OFFSET[slide.from], old = last;
         stage.append(next);
         const options = { duration: MOVE, easing: EASE, fill: "both" };
         next.animate([{ transform: at(from, slide.push ? 140 : 100) }, { transform: "none" }], options);
@@ -89,13 +91,15 @@
     stop = null;
   };
 
-  const word = egg.word.toLowerCase();
+  const longest = Math.max(...eggs.map((egg) => egg.word.length));
   let typed = "";
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") { stop?.(); return; }
     if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
-    typed = (typed + event.key.toLowerCase()).slice(-word.length);
-    if (typed.endsWith(word.slice(0, 3))) load();   // fetch the picture just in time
-    if (typed === word) { typed = ""; play(); }
+    typed = (typed + event.key.toLowerCase()).slice(-longest);
+    for (const egg of eggs) {
+      if (typed.endsWith(egg.word.slice(0, 3))) load(egg);   // fetch the picture just in time
+      if (typed.endsWith(egg.word)) { typed = ""; play(egg); break; }
+    }
   });
 })();
