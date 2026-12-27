@@ -71,6 +71,9 @@ const SITE = {
   // Lines behind the page that move with the song. false turns them off.
   ridges: true,
 
+  // A small bear that wanders over the lines.
+  walkingBear: true,
+
   // White smoke that follows the cursor. false turns it off.
   smoke: true,
 

@@ -192,6 +192,60 @@
     }
   };
 
+  // A small bear wanders over the hills. It stops now and then to look around,
+  // and lies down to sleep while you are offline.
+  const walker = { x: 0.03, way: 1, rest: 0, step: 0 };
+  const WALK = 7;   // the row it walks on, counted from the front
+  const walk = (dt) => {
+    if (PAGE.status === "offline") { walker.rest = 1; return; }
+    if (walker.rest > 0) { walker.rest -= dt; return; }
+    // Nobody sees it behind the boxes, so it hurries there and does not stop.
+    const side = Math.abs(walker.x - 0.5) * width, hidden = width > 1100 && side < 500;
+    walker.x += walker.way * dt * (hidden ? 90 : 16) / Math.max(width, 700);
+    if (hidden) { walker.step += dt * 7; return; }
+    walker.step += dt * 7;
+    if (walker.x > 0.98) walker.way = -1;
+    if (walker.x < 0.02) walker.way = 1;
+    if (Math.random() < dt / 14) { walker.rest = 1.5 + Math.random() * 3; if (Math.random() < 0.3) walker.way *= -1; }
+  };
+  const drawWalker = (x, y, slope) => {
+    const asleep = PAGE.status === "offline", swing = walker.rest > 0 ? 0 : Math.sin(walker.step);
+    const nod = asleep ? 6 : walker.rest > 0 ? Math.sin(performance.now() / 500) : Math.abs(swing) * 0.6;
+    pen.save();
+    pen.translate(x, y);
+    pen.rotate(Math.max(-0.5, Math.min(0.5, slope)));
+    pen.scale(walker.way * 1.3, 1.3);
+    const round = (cx, cy, rx, ry = rx) => { pen.beginPath(); pen.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); pen.fill(); };
+    // Twice: a black edge first, so the lines of the hills stay clear of it, then the fur.
+    for (const [color, edge] of [[BLACK, 1.6], ["#6A6A6B", 0]]) {
+      pen.fillStyle = color;
+      if (!asleep) {
+        for (const [leg, side] of [[-8, 1], [-4, -1], [3.5, -1], [7, 1]]) {
+          pen.beginPath();
+          pen.roundRect(leg - 2.1 + swing * side * 1.9 - edge, -7 - edge, 4.2 + edge * 2, 7 + edge * 2, 2);
+          pen.fill();
+        }
+      }
+      const low = asleep ? 4 : 0;
+      round(-3.5, -9.5 + low, 8.6 + edge, 6.4 + edge);
+      round(4.5, -10 + low, 6.6 + edge, 6.2 + edge);
+      round(9.4, -18 + nod, 2.3 + edge);
+      round(14.4, -18 + nod, 2.3 + edge);
+      round(12, -13.4 + nod, 5.4 + edge, 5 + edge);
+    }
+    pen.fillStyle = "#B4B4B5";
+    round(15.4, -11.8 + nod, 3, 2.3);
+    pen.fillStyle = BLACK;
+    round(17.4, -12.8 + nod, 1.1, 0.9);
+    if (!asleep) round(12.8, -14.6 + nod, 0.9, 1.1);
+    pen.restore();
+    if (asleep) {
+      pen.fillStyle = "rgba(255, 255, 255, .6)";
+      pen.font = '700 12px "Cantarell", sans-serif';
+      pen.fillText("z", x + walker.way * 22, y - 22 - (performance.now() / 120 % 10));
+    }
+  };
+
   // The ground rises a little under the cursor.
   let spot = null, lift = 0;
   addEventListener("pointermove", (event) => {
@@ -224,6 +278,7 @@
       const left = (width - spread) / 2;
       const row = rows[r];
       const line = new Path2D();
+      const steps = SITE.walkingBear && r === WALK ? [] : null;
       for (let i = 0; i < POINTS; i++) {
         const x = left + i / (POINTS - 1) * spread;
         let up = row[i] * tall;
@@ -237,6 +292,7 @@
           if (near2 < 6) up += Math.exp(-near2) * 22 * lift;
         }
         line.lineTo(x, y - up);
+        steps?.push([x, y - up]);
       }
       // Black below the line, so a near hill hides the ones behind it
       const body = new Path2D(line);
@@ -245,12 +301,22 @@
       pen.fill(body);
       pen.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, near * 5) * (0.07 + 0.25 * near)})`;
       pen.stroke(line);
+      if (steps && !still.matches) {
+        const at = walker.x * width, i = Math.max(1, steps.findIndex(([x]) => x >= at));
+        const [x0, y0] = steps[i - 1], [x1, y1] = steps[i];
+        // It stays on its row while the row slides back, so its height is eased.
+        const ground = y0 + (y1 - y0) * Math.min(1, Math.max(0, (at - x0) / (x1 - x0)));
+        walker.y = walker.y === undefined || Math.abs(ground - walker.y) > 60 ? ground : walker.y + (ground - walker.y) * 0.16;
+        walker.slope = (walker.slope || 0) + (Math.atan2(y1 - y0, x1 - x0) - (walker.slope || 0)) * 0.08;
+        drawWalker(at, walker.y + 1, walker.slope);
+      }
     }
   };
 
   const tick = (now) => {
     requestAnimationFrame(tick);
     if (now - last < 30) return;   // about 30 pictures a second is plenty here
+    if (SITE.walkingBear) walk(Math.min(0.1, (now - last) / 1000));
     last = now;
     if (now - born > STEP * 4) born = now - STEP;
     while (now - born >= STEP) {
