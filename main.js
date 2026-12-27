@@ -1,4 +1,4 @@
-// Shared with ridges.js and terminal.js.
+// Shared with ridges.js and heart.js.
 const PAGE = {};
 
 (() => {
@@ -303,6 +303,7 @@ const PAGE = {};
     }, { passive: true });
     // Poke it and it squeezes its eyes shut, or wakes up for a moment.
     $("avatar").parentElement.addEventListener("click", () => {
+      PAGE.poke?.();
       close(resting === 1 ? 0.35 : 1);
       setTimeout(() => close(resting), resting === 1 ? 1600 : 420);
     });
@@ -451,7 +452,7 @@ const PAGE = {};
       const x = (i) => 1 + (i / (POINTS - 1)) * (width - 2);
       // Fade the wave to nothing at both ends, and never let it leave the canvas.
       const y = (i) => height / 2 +
-        Math.tanh(line[i]) * Math.sin((i / (POINTS - 1)) * Math.PI) * (height / 2 - 2);
+        Math.tanh(line[i]) * Math.sin((i / (POINTS - 1)) * Math.PI) * (Math.min(height, 104) / 2 - 2);
       pen.beginPath();
       pen.moveTo(x(0), y(0));
       for (let i = 1; i < POINTS - 1; i++) {
@@ -559,12 +560,6 @@ const PAGE = {};
         if (!wanted && music.volume) $("sound").click(); // turning it up also unmutes
       });
     }
-    PAGE.setVolume = (part) => {
-      music.volume = part;
-      $("volume").value = Math.round(part * 100);
-      $("volume").dispatchEvent(new Event("input"));
-      $("volume").dispatchEvent(new Event("change"));
-    };
     if (SITE.music.creditLink && "mediaSession" in navigator && window.MediaMetadata) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: document.title, artist: t(SITE.music.creditLink.label),
@@ -668,23 +663,21 @@ const PAGE = {};
     try { localStorage.setItem("lang", lang); } catch { /* private mode */ }
     render();
     // The new words fade in, so the switch is not a hard cut.
-    for (const card of document.querySelectorAll(".card:not(.term)")) {
+    for (const card of document.querySelectorAll(".card")) {
       for (const part of card.children) part.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
     }
-    PAGE.onLang?.();
   };
   for (const button of $("lang").children) {
     button.addEventListener("click", () => setLang(button.dataset.lang));
   }
 
-  // What the terminal and the background need from this file.
+  // What the background and the heart monitor need from this file.
   Object.defineProperties(PAGE, Object.getOwnPropertyDescriptors({
-    t, setLang, myTime, sectionText, copyText, music,
+    music,
     get lang() { return lang; },
-    get tf2() { return tf2; },
-    get status() { return presence && UI[lang][presence.discord_status]; },
-    // true plays, false mutes
-    setMusic(on) { if (music && music.paused === on) $("sound").click(); },
+    // online, idle, dnd or offline, and whether a game is running
+    get status() { return presence ? presence.discord_status : "online"; },
+    get gaming() { return (presence?.activities || []).some((a) => a.type === 0); },
   }));
 
   if (SITE.avatar) $("avatar").src = SITE.avatar;

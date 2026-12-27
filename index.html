@@ -149,17 +149,12 @@
       </div>
     </section>
 
-    <section class="card term" id="term" aria-label="Terminal" hidden>
-      <div class="screen" id="screen">
-        <div id="output" role="log"></div>
-        <form class="line" id="line" autocomplete="off">
-          <label for="command" id="prompt">~&gt;</label>
-          <span class="field">
-            <span class="ghost" id="ghost" aria-hidden="true"></span>
-            <input id="command" type="text" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
-          </span>
-        </form>
-      </div>
+    <section class="card heart" id="heart" hidden>
+      <h2 id="heart-title"></h2>
+      <p class="rate"><strong id="rate">70</strong> <span id="rate-unit"></span>
+        <svg id="rate-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.500 2 12 2 8a5.200 5.200 0 0 1 10-2.200A5.200 5.200 0 0 1 22 8c0 4-3 7.500-10 13Z"/></svg></p>
+      <div class="trace"><canvas id="trace" aria-hidden="true"></canvas></div>
+      <p class="rhythm" id="rhythm"></p>
     </section>
   </main>
 
@@ -183,6 +178,6 @@
   <script src="ridges.js"></script>
   <script src="smoke.js"></script>
   <script src="egg.js"></script>
-  <script src="terminal.js"></script>
+  <script src="heart.js"></script>
 </body>
 </html>

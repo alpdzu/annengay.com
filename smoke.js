@@ -7,9 +7,9 @@
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false, powerPreference: "low-power" });
   if (!gl) return;
 
-  const RADIUS = 0.055;  // size of the trail, as a share of the screen height
-  const BRIGHTNESS = 0.80; // 1 is pure white, lower is darker
-  const FADE = 0.30;     // higher disappears faster
+  const RADIUS = 0.03;   // size of the trail, as a share of the screen height
+  const BRIGHTNESS = 0.30; // 1 is pure white, lower is darker
+  const FADE = 0.45;     // higher disappears faster
   // Milliseconds until even the slowest patch has faded to nothing.
   const GONE = 500 + 1000 * Math.log(1 + 1.2 * FADE / 0.04) / (1.2 * FADE);
   const ROWS = 256;      // detail of the simulation, small because smoke is soft
@@ -50,7 +50,7 @@
       // Thinner smoke is lighter: it rises, curls a little more and spreads out.
       float age = 1.0 - texture(prev, uv).r;
       flow = flow * (0.8 + 0.4 * age) + vec2(0, 0.02 + 0.06 * age);
-      vec2 at = uv - flow * dt / vec2(aspect, 1), px = 0.016 / vec2(aspect, 1);
+      vec2 at = uv - flow * dt / vec2(aspect, 1), px = 0.020 / vec2(aspect, 1);
       float smoke = texture(prev, at).r;
       float around = 0.25 * (texture(prev, at + vec2(px.x, 0)).r + texture(prev, at - vec2(px.x, 0)).r
                            + texture(prev, at + vec2(0, px.y)).r + texture(prev, at - vec2(0, px.y)).r);
@@ -72,7 +72,7 @@
       float smoke = pow(smoothstep(0.0, 1.0, texture(prev, uv + bend).r), 0.75);
       smoke *= 0.82 + 0.45 * noise(p * 3.0 + vec2(time * 0.1, -time * 0.15));
       float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + time) * 43758.5453) - 0.5;
-      smoke = clamp(smoke + grain * 0.12 * smoothstep(0.0, 0.25, smoke), 0.0, 1.0);
+      smoke = clamp(smoke + grain * 0.05 * smoothstep(0.0, 0.25, smoke), 0.0, 1.0);
       color = vec4(smoke * ${BRIGHTNESS.toFixed(2)});
     }`;
 

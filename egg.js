@@ -91,18 +91,10 @@
     stop = null;
   };
 
-  // Lets the terminal start one. Returns false if the word is no secret.
-  PAGE.playEgg = (word) => {
-    const egg = eggs.find((one) => one.word === word.toLowerCase());
-    if (egg) play(egg);
-    return Boolean(egg);
-  };
-
   const longest = Math.max(...eggs.map((egg) => egg.word.length));
   let typed = "";
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") { stop?.(); return; }
-    if (event.target.matches?.("input[type=text]")) return;   // the terminal checks its own words
     if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
     typed = (typed + event.key.toLowerCase()).slice(-longest);
     for (const egg of eggs) {

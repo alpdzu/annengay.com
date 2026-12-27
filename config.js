@@ -47,8 +47,9 @@ const SITE = {
   // Discord, and close while you are offline. false shows the plain picture above.
   liveBear: true,
 
-  // A small terminal visitors can type in. false removes it.
-  terminal: true,
+  // The bear's heart monitor under the fastfetch box. It is calm while you are online,
+  // slow while you sleep, fast in a game or when someone pokes the bear. false removes it.
+  heart: true,
 
   // Lines behind the page that move with the song. false turns them off.
   ridges: true,
