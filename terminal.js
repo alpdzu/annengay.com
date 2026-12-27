@@ -19,11 +19,12 @@
       uptime: "You have been here for {}", minute: "min", second: "s",
       sudo: "alp is not going to give you root", rm: "Nice try", update: "there is nothing to do",
       vim: "You are in vim now", vimStuck: "Still in vim. Maybe :q", vimOut: "You made it out",
+      snakeHow: "Arrow keys or swipe, Esc to stop", score: "Score {}, best {}",
       bye: "There is no exit, only links", hours: "h", total: "hours in Team Fortress 2",
       status: "Discord: {}", noStatus: "Discord did not answer", none: "No numbers right now",
       about: {
         help: "this list", ls: "files and links", cat: "read a file", open: "open a link", tf2: "hours per class",
-        fastfetch: "this computer", music: "on or off", volume: "0 to 100", lang: "en or tr", clear: "empty the screen",
+        fastfetch: "this computer", music: "on or off", volume: "0 to 100", lang: "en or tr", snake: "a small game", clear: "empty the screen",
       },
     },
     tr: {
@@ -34,11 +35,12 @@
       uptime: "{} süredir buradasın", minute: "dk", second: "sn",
       sudo: "alp sana root vermeyecek", rm: "İyi denemeydi", update: "yapılacak bir şey yok",
       vim: "Artık vim'desin", vimStuck: "Hâlâ vim'desin. Belki :q", vimOut: "Çıkmayı başardın",
+      snakeHow: "Ok tuşları ya da kaydır, durdurmak için Esc", score: "Puan {}, en iyi {}",
       bye: "Çıkış yok, sadece bağlantılar var", hours: "sa", total: "saat Team Fortress 2",
       status: "Discord: {}", noStatus: "Discord yanıt vermedi", none: "Şu an sayı yok",
       about: {
         help: "bu liste", ls: "dosyalar ve bağlantılar", cat: "dosya oku", open: "bağlantı aç", tf2: "sınıf başına saat",
-        fastfetch: "bu bilgisayar", music: "aç ya da kapat", volume: "0 ile 100 arası", lang: "en ya da tr", clear: "ekranı temizle",
+        fastfetch: "bu bilgisayar", music: "aç ya da kapat", volume: "0 ile 100 arası", lang: "en ya da tr", snake: "küçük bir oyun", clear: "ekranı temizle",
       },
     },
   };
@@ -144,6 +146,7 @@
       PAGE.setLang(to === "en" || to === "tr" ? to : PAGE.lang === "en" ? "tr" : "en");
       print(PAGE.lang === "en" ? "English" : "Türkçe");
     },
+    snake() { snake(); },
     clear() { output.replaceChildren(); },
 
     // Not in the list
@@ -167,7 +170,92 @@
   const ALIAS = { "?": "help", neofetch: "fastfetch", vi: "vim", nvim: "vim", nano: "vim", ll: "ls", play: "music on", pause: "music off",
     mute: "music off", vol: "volume", cd: "ls", quit: "exit", logout: "exit", paru: "pacman", yay: "pacman", about: "cat about.txt" };
 
+  // Snake, drawn with two letters per square. The box takes the keys while it runs.
+  let game = null;
+  const snake = () => {
+    const COLS = 15, ROWS = 11, KEYS = {
+      arrowup: [0, -1], arrowdown: [0, 1], arrowleft: [-1, 0], arrowright: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0],
+    };
+    let best = 0;
+    try { best = Number(localStorage.getItem("snake")) || 0; } catch { /* private mode */ }
+    let body = [[4, 5], [3, 5], [2, 5]], way = [1, 0], turns = [], food = [10, 5], timer = 0;
+    const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+    const board = document.createElement("pre");
+    const info = document.createElement("p");
+    board.className = "board";
+    board.setAttribute("aria-label", "Snake");
+    info.textContent = text().snakeHow;
+    output.append(info, board);
+    $("line").hidden = true;
+
+    const paint = () => {
+      board.textContent = Array.from({ length: ROWS }, (_, y) => Array.from({ length: COLS }, (_, x) =>
+        body.some((part) => same(part, [x, y])) ? "██" : same(food, [x, y]) ? "[]" : "  ").join("")).join("\n");
+    };
+    const turn = (next) => {
+      const last = turns.at(-1) || way;
+      if (next && turns.length < 2 && next[0] !== -last[0] && next[1] !== -last[1]) turns.push(next);
+    };
+    const stop = () => {
+      clearTimeout(timer);
+      game = null;
+      const score = body.length - 3;
+      best = Math.max(best, score);
+      try { localStorage.setItem("snake", String(best)); } catch { /* private mode */ }
+      info.remove();
+      $("line").hidden = false;
+      print(text().score.replace("{}", score).replace("{}", best));
+      chips(["snake", "help"]);
+      screen.scrollTop = screen.scrollHeight;
+    };
+    const step = () => {
+      timer = setTimeout(step, Math.max(80, 170 - body.length * 3));
+      if (document.hidden) return;
+      way = turns.shift() || way;
+      const head = [body[0][0] + way[0], body[0][1] + way[1]];
+      const eats = same(head, food);
+      if (!eats) body.pop();
+      if (head[0] < 0 || head[1] < 0 || head[0] >= COLS || head[1] >= ROWS || body.some((part) => same(part, head))) {
+        if (!eats) body.push(body.at(-1));   // the tail was already taken off, so the score stays right
+        stop();
+        return;
+      }
+      body.unshift(head);
+      if (eats) {
+        const free = [];
+        for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (!body.some((part) => same(part, [x, y]))) free.push([x, y]);
+        if (!free.length) { stop(); return; }
+        food = free[Math.floor(Math.random() * free.length)];
+      }
+      paint();
+    };
+
+    let from = null;
+    board.addEventListener("pointerdown", (event) => { from = [event.clientX, event.clientY]; });
+    board.addEventListener("pointermove", (event) => {
+      if (!from) return;
+      const x = event.clientX - from[0], y = event.clientY - from[1];
+      if (Math.max(Math.abs(x), Math.abs(y)) < 18) return;
+      turn(Math.abs(x) > Math.abs(y) ? [Math.sign(x), 0] : [0, Math.sign(y)]);
+      from = [event.clientX, event.clientY];
+    });
+    game = { key(event) {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.key === "Tab") return;
+      const key = event.key.toLowerCase();
+      if (key !== "escape" && key !== "q" && !KEYS[key]) return;
+      event.preventDefault();
+      event.stopPropagation();   // these letters are not a secret word
+      if (KEYS[key]) turn(KEYS[key]);
+      else { stop(); input.focus({ preventScroll: true }); }
+    } };
+    paint();
+    screen.scrollTop = screen.scrollHeight;
+    timer = setTimeout(step, 700);
+  };
+  document.addEventListener("keydown", (event) => game?.key(event), true);
+
   const run = (line) => {
+    if (game) return;
     line = line.trim();
     if (vim) line = line.replace(/^:/, "");
     const echo = document.createElement("p");
@@ -232,7 +320,7 @@
     if (past.length) return;   // keep what the visitor already did
     output.replaceChildren();
     print(text().hello[0]);
-    chips(["help", "ls", "tf2", "cat about.txt"]);
+    chips(["help", "ls", "tf2", "snake"]);
   };
   PAGE.onLang = greet;
   greet();
