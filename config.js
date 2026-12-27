@@ -58,7 +58,7 @@ const SITE = {
   classMoves: true,
 
   // A sky over the lines: the sun or tonight's real moon, where it would be on your clock.
-  // Clicking it turns the page black on white, and back.
+  // Clicking it turns the page black on white, and back. At night the Great Bear is up there too.
   sky: true,
 
   // Fireworks in the sky on New Year's Eve, by your clock.

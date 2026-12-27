@@ -14,6 +14,7 @@
   const BLACK = "#0B0B0C";
 
   const rows = Array.from({ length: ROWS + 1 }, () => new Float32Array(POINTS));
+  const usual = new Float32Array(POINTS);   // how loud each part of the song has been lately
   const ripples = [];
   let width = 0, height = 0, scale = 1, born = 0, count = 0, last = 0, bins = null, energy = 0;
 
@@ -46,7 +47,11 @@
         let loud = 0;
         for (let b = from; b < to; b++) loud += bins[b];
         loud /= (to - from) * 255;
-        high += Math.pow(loud, 2.2) * (0.8 + 0.5 * hash(i * 3.7)) * energy;
+        // The browser measures after the volume slider, 70 dB from silent to full. Undo that.
+        if (loud > 0) loud = Math.min(1, loud - 20 * Math.log10(Math.max(0.02, PAGE.music?.volume ?? 1) / 0.4) / 70);
+        // What is louder than a moment ago stands out, so beats and new notes make the peaks.
+        usual[i] += (loud - usual[i]) * 0.07;
+        high += (Math.pow(loud, 2.2) * 0.8 + Math.max(0, loud - usual[i]) * 3.4) * (0.8 + 0.4 * hash(i * 3.7)) * energy;
       }
       row[i] = high;
     }
@@ -64,6 +69,36 @@
   let hour = SITE.sky ? clock() : 0;
   if (SITE.sky) setInterval(() => { hour = clock(); }, 30000);
 
+  // The Great Bear: the seven stars of the Big Dipper, in the free space on the side
+  // where the moon is not. Its lines show when the cursor comes near.
+  const BEAR = [[0, 34], [24, 14], [42, 17], [62, 22], [67, 47], [97, 45], [98, 12]];
+  const LINES = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]];
+  let near = 0;
+  const drawBear = (now, top, free, right) => {
+    const big = Math.min(1.7, (free - 72) / 100);
+    const left = right ? width - free + 48 : 24, high = Math.max(24, top * 0.16);
+    const at = BEAR.map(([x, y]) => [left + x * big, high + y * big]);
+    const close = hand && Math.hypot(hand[0] - left - 50 * big, hand[1] - high - 28 * big) < 80 * big;
+    near += ((close ? 1 : 0) - near) * 0.1;
+    pen.strokeStyle = `rgba(255, 255, 255, ${0.1 + 0.5 * near})`;
+    pen.lineWidth = 1;
+    pen.beginPath();
+    for (const [a, b] of LINES) { pen.moveTo(...at[a]); pen.lineTo(...at[b]); }
+    pen.stroke();
+    at.forEach(([x, y], i) => {
+      pen.fillStyle = `rgba(255, 255, 255, ${0.75 + 0.25 * Math.sin(now / 800 + i * 1.8)})`;
+      pen.beginPath();
+      pen.arc(x, y, i === 3 ? 1.4 : 2.1, 0, Math.PI * 2);   // Megrez is the faint one
+      pen.fill();
+    });
+    if (near > 0.02) {
+      pen.fillStyle = `rgba(255, 255, 255, ${0.72 * near})`;
+      pen.font = '14px "Cantarell", sans-serif';
+      pen.fillText(document.documentElement.lang === "tr" ? "Büyük Ayı" : "The Great Bear", left, high + 66 * big + 12);
+    }
+  };
+
+  let hand = null;  // the cursor
   let orb = null;   // where the sun or moon is now
   const drawSky = (now, top) => {
     const night = hour >= 19 || hour < 6;
@@ -84,6 +119,7 @@
         const dot = i % 11 ? 1.2 : 2;
         pen.fillRect(sx, sy, dot, dot);
       }
+      if (free >= 132) drawBear(now, top, free, part < 0.5);
     }
     if (!shown) return;
     pen.fillStyle = BLACK;
@@ -157,7 +193,7 @@
   };
 
   // The ground rises a little under the cursor.
-  let hand = null, spot = null, lift = 0;
+  let spot = null, lift = 0;
   addEventListener("pointermove", (event) => {
     if (event.pointerType === "mouse") hand = [event.clientX, event.clientY];
   }, { passive: true });
