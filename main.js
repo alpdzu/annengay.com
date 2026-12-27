@@ -279,6 +279,9 @@ const PAGE = {};
   const showClock = () => {
     $("clock").hidden = !SITE.timeZone;
     if (SITE.timeZone) $("clock").textContent = UI[lang].mine.replace("{}", myTime());
+    const [day, month] = new Date().toLocaleDateString("en-GB",
+      { timeZone: SITE.timeZone || undefined, day: "2-digit", month: "2-digit" }).split("/");
+    $("hat").hidden = !SITE.birthday || SITE.birthday !== month + "-" + day;
   };
 
   // The bear: its eyes follow the cursor and blink, and it sleeps when Discord says offline.
@@ -458,6 +461,16 @@ const PAGE = {};
     $("play").addEventListener("click", () => $("sound").click());
     music.addEventListener("loadedmetadata", showLength);
     music.addEventListener("durationchange", showLength);
+    // After a reload in the same tab the song goes on where it was.
+    music.addEventListener("loadedmetadata", () => {
+      try {
+        const at = Number(sessionStorage.getItem("song"));
+        if (at > 0 && at < music.duration - 5) music.currentTime = at;
+      } catch { /* private mode */ }
+    }, { once: true });
+    addEventListener("pagehide", () => {
+      try { sessionStorage.setItem("song", String(music.currentTime)); } catch { /* private mode */ }
+    });
     music.addEventListener("timeupdate", showTime);
     $("song").hidden = false;
 

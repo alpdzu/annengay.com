@@ -114,6 +114,48 @@
     pen.fill();
   };
 
+  // New Year's Eve, from six in the evening to six in the morning. On your own
+  // computer, ?newyear at the end of the address shows it on any day.
+  const eve = () => {
+    if (["localhost", "127.0.0.1"].includes(location.hostname) && location.search.includes("newyear")) return true;
+    const [day, month] = new Date().toLocaleDateString("en-GB", { timeZone: SITE.timeZone || undefined, day: "2-digit", month: "2-digit" }).split("/");
+    return month + day === "1231" && clock() >= 18 || month + day === "0101" && clock() < 6;
+  };
+  let party = SITE.newYear && eve();
+  if (SITE.newYear) setInterval(() => { party = eve(); }, 30000);
+
+  // Every rocket is worked out from its number, so nothing is stored.
+  const drawFireworks = (now, top) => {
+    const GAP = 700, LIFE = 2400;
+    pen.lineCap = "round";
+    for (let n = Math.floor((now - LIFE) / GAP); n <= now / GAP; n++) {
+      const age = (now - n * GAP) / LIFE;
+      if (age < 0 || age > 1) continue;
+      const x = width * hash(n + 0.5), y = top * (0.12 + 0.5 * hash(n + 31));
+      if (age < 0.25) {
+        const up = 1 - (1 - age / 0.25) ** 2, at = top - (top - y) * up;
+        pen.strokeStyle = "rgba(255, 255, 255, .6)";
+        pen.lineWidth = 1.5;
+        pen.beginPath();
+        pen.moveTo(x, at);
+        pen.lineTo(x, at + 12 * (1 - up) + 2);
+        pen.stroke();
+        continue;
+      }
+      const part = (age - 0.25) / 0.75, reach = (1 - (1 - part) ** 3) * (60 + 70 * hash(n + 3)), rays = 28;
+      pen.lineWidth = 1.5;
+      for (let i = 0; i < rays; i++) {
+        const angle = i / rays * Math.PI * 2 + hash(n + i) * 0.2, far = reach * (0.7 + 0.3 * hash(n * 3 + i)), near = far * (0.7 + 0.22 * part);
+        const drop = part * part * 34;
+        pen.strokeStyle = `rgba(255, 255, 255, ${(1 - part) ** 1.4 * (0.5 + 0.5 * hash(i + Math.floor(now / 70)))})`;
+        pen.beginPath();
+        pen.moveTo(x + Math.cos(angle) * near, y + Math.sin(angle) * near + drop * 0.8);
+        pen.lineTo(x + Math.cos(angle) * far, y + Math.sin(angle) * far + drop);
+        pen.stroke();
+      }
+    }
+  };
+
   // The ground rises a little under the cursor.
   let hand = null, spot = null, lift = 0;
   addEventListener("pointermove", (event) => {
@@ -130,6 +172,7 @@
     const slide = Math.min(1, (now - born) / STEP);
     const top = height * HORIZON;
     if (SITE.sky) drawSky(now, top);
+    if (party && !still.matches) drawFireworks(now, top);
     pen.fillStyle = BLACK;
     pen.lineWidth = 1.25;
     lift += ((hand ? 1 : 0) - lift) * 0.08;

@@ -61,6 +61,13 @@ const SITE = {
   // Clicking it turns the page black on white, and back.
   sky: true,
 
+  // Fireworks in the sky on New Year's Eve, by your clock.
+  newYear: true,
+
+  // Your birthday as "MM-DD", e.g. "04-23". The bear wears a party hat that day.
+  // Leave it "" to keep it private: anyone can read this file.
+  birthday: "",
+
   // Lines behind the page that move with the song. false turns them off.
   ridges: true,
 

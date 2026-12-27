@@ -195,6 +195,10 @@ h1 sup {
 /* Only as tall as the eyes, so half closed is half closed. Same grey as the fur. */
 .eyes .lid { inset: 32% 0 41%; background: #3C3C3C; border-bottom: 1px solid var(--black); transform: translateY(-100%); transition: transform .11s ease-out; }
 
+/* Birthday hat */
+.hat { position: absolute; left: 50%; top: -22px; width: 36px; height: 42px; translate: -50%; rotate: 8deg; fill: var(--white); stroke: var(--black); stroke-width: 2; }
+.hat .band { fill: none; stroke-width: 3; }
+
 /* Asleep while offline */
 .asleep::before, .asleep::after { content: "z"; position: absolute; right: 2px; top: 6px; font-size: 14px; font-weight: 700; line-height: 1; color: var(--soft); animation: snore 3.6s ease-out infinite; }
 .asleep::after { right: -8px; top: -4px; font-size: 18px; animation-delay: .5s; }
