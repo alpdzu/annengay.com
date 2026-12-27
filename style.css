@@ -31,7 +31,7 @@ body {
 /* Black on white, after a click on the sun or moon. Pictures keep their own colors. */
 .flipped { filter: invert(1); background: var(--black); color-scheme: light; }
 .flipped body { background: none; }   /* or it would cover the lines and the sky */
-.flipped :is(.avatar, .eyes, .sleeper img, .egg) { filter: invert(1); }
+.flipped :is(.avatar, .eyes, .sleeper img, .cover img, .egg) { filter: invert(1); }
 .flipping::view-transition-old(root), .flipping::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* Holds the smoke, behind everything else */

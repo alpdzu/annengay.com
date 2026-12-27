@@ -113,7 +113,7 @@ const SITE = {
     title: { en: "My Favorite Album:", tr: "En Sevdiğim Albüm:" },
     name: "Good Ass Job",
     artist: "Pastelle Collective",
-    cover: "",
+    cover: "assets/album.webp",
     note: { en: "15 songs, 66 minutes", tr: "15 şarkı, 66 dakika" },
   },
 
