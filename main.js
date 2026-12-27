@@ -7,7 +7,7 @@
   const UI = {
     en: {
       links: "Links", copy: "Copy", copied: "Copied", notSet: "not set",
-      noText: "Not written yet", total: "Total", recent: "Last 2 weeks", achievements: "Achievements", most: "Most played", h: "h",
+      noText: "Not written yet", total: "Total", recent: "Last 2 weeks", achievements: "Achievements", most: "Most Played Classes", h: "h",
       seek: "Song position", volume: "Volume",
       musicOn: "Play music", musicOff: "Mute music", song: "About the song",
       online: "Online", idle: "Idle", dnd: "Do not disturb", offline: "Offline",
@@ -15,7 +15,7 @@
     },
     tr: {
       links: "Bağlantılar", copy: "Kopyala", copied: "Kopyalandı", notSet: "ayarlanmadı",
-      noText: "Henüz yazılmadı", total: "Toplam", recent: "Son 2 hafta", achievements: "Başarımlar", most: "En çok oynadığım", h: "sa",
+      noText: "Henüz yazılmadı", total: "Toplam", recent: "Son 2 hafta", achievements: "Başarımlar", most: "En Çok Oynadığım Sınıflar", h: "sa",
       seek: "Şarkının konumu", volume: "Ses düzeyi",
       musicOn: "Müziği aç", musicOff: "Müziği kapat", song: "Şarkı hakkında",
       online: "Çevrimiçi", idle: "Boşta", dnd: "Rahatsız etmeyin", offline: "Çevrimdışı",
