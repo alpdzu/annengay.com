@@ -54,6 +54,70 @@
     for (let i = 1; i < POINTS - 1; i++) row[i] = row[i] * 0.5 + (row[i - 1] + row[i + 1]) * 0.25;
   };
 
+  // The sky follows the clock in config.js: the sun by day, tonight's real moon after dark.
+  const clock = () => {
+    const [h, m] = new Date().toLocaleTimeString("en-GB", { timeZone: SITE.timeZone || undefined, hour: "2-digit", minute: "2-digit" }).split(":");
+    return Number(h) + Number(m) / 60;
+  };
+  // 0 new, 0.5 full. Counted from the new moon of 6 January 2000.
+  const moonAge = () => ((Date.now() / 86400000 - 10962.76) / 29.530588853) % 1;
+  let hour = SITE.sky ? clock() : 0;
+  if (SITE.sky) setInterval(() => { hour = clock(); }, 30000);
+
+  let orb = null;   // where the sun or moon is now
+  const drawSky = (now, top) => {
+    const night = hour >= 19 || hour < 6;
+    const part = night ? ((hour + 5) % 24) / 11 : (hour - 6) / 13;   // from rising to setting
+    // On wide screens it rises in the space left of the boxes and sets on the right of them.
+    const free = (width - 1024) / 2, inside = Math.max(0, free - 80) * ((part * 2) % 1);
+    const x = free < 90 ? width * (0.06 + 0.88 * part) : part < 0.5 ? 40 + inside : width - free + 40 + inside;
+    const y = top * (1.02 - 0.8 * Math.sin(part * Math.PI)), size = 20;
+    orb = [x, y];
+    if (night) {
+      for (let i = 0; i < 90; i++) {
+        const sx = hash(i + 500) * width, sy = hash(i + 700) * top * 0.96;
+        if (Math.hypot(sx - x, sy - y) < size + 6) continue;
+        const twinkle = still.matches ? 1 : 0.7 + 0.3 * Math.sin(now / 900 + i * 2.1);
+        pen.fillStyle = `rgba(255, 255, 255, ${(0.12 + 0.4 * hash(i + 900)) * twinkle})`;
+        const dot = i % 11 ? 1.2 : 2;
+        pen.fillRect(sx, sy, dot, dot);
+      }
+    }
+    pen.fillStyle = BLACK;
+    pen.beginPath();
+    pen.arc(x, y, size, 0, Math.PI * 2);
+    pen.fill();
+    if (!night) {
+      pen.strokeStyle = "rgba(255, 255, 255, .5)";
+      pen.lineWidth = 1.5;
+      pen.stroke();
+      pen.beginPath();
+      for (let i = 0; i < 12; i++) {
+        const a = i / 12 * Math.PI * 2, near = size + 7, far = size + (i % 2 ? 11 : 15);
+        pen.moveTo(x + Math.cos(a) * near, y + Math.sin(a) * near);
+        pen.lineTo(x + Math.cos(a) * far, y + Math.sin(a) * far);
+      }
+      pen.stroke();
+      return;
+    }
+    const age = moonAge(), right = age < 0.5, bulge = Math.cos(age * Math.PI * 2);
+    pen.fillStyle = "rgba(255, 255, 255, .06)";
+    pen.fill();
+    // The lit side: half a circle, closed by the curved edge of the shadow
+    pen.fillStyle = "rgba(255, 255, 255, .72)";
+    pen.beginPath();
+    pen.arc(x, y, size, -Math.PI / 2, Math.PI / 2, !right);
+    pen.ellipse(x, y, size * Math.abs(bulge), size, 0, Math.PI / 2, -Math.PI / 2, right ? bulge > 0 : bulge <= 0);
+    pen.fill();
+  };
+
+  // The ground rises a little under the cursor.
+  let hand = null, spot = null, lift = 0;
+  addEventListener("pointermove", (event) => {
+    if (event.pointerType === "mouse") hand = [event.clientX, event.clientY];
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { hand = null; });
+
   const draw = (now) => {
     pen.setTransform(scale, 0, 0, scale, 0, 0);
     pen.clearRect(0, 0, width, height);
@@ -62,6 +126,11 @@
     pen.lineJoin = "round";
     const slide = Math.min(1, (now - born) / STEP);
     const top = height * HORIZON;
+    if (SITE.sky) drawSky(now, top);
+    pen.fillStyle = BLACK;
+    pen.lineWidth = 1.25;
+    lift += ((hand ? 1 : 0) - lift) * 0.08;
+    if (hand) spot = spot ? [spot[0] + (hand[0] - spot[0]) * 0.18, spot[1] + (hand[1] - spot[1]) * 0.18] : hand;
     // From the horizon to the front, so near rows hide what is behind them
     for (let r = ROWS; r >= 0; r--) {
       const near = 1 - (r + slide) / (ROWS + 1);         // 0 at the horizon, 1 in front
@@ -80,6 +149,10 @@
           const far = Math.hypot(x - wave.x, (y - wave.y) * 2.2);
           const off = (far - (now - wave.start) * 0.75) / 70;
           if (off > -3 && off < 3) up += Math.exp(-off * off) * 26 * wave.power * (0.35 + near) * wave.left;
+        }
+        if (spot && lift > 0.01) {
+          const dx = (x - spot[0]) / 120, dy = (y - spot[1]) / 60, near2 = dx * dx + dy * dy;
+          if (near2 < 6) up += Math.exp(-near2) * 22 * lift;
         }
         line.lineTo(x, y - up);
       }
@@ -125,6 +198,25 @@
     if (ripples.length > 4) ripples.shift();
     ripples.push({ x, y, power, start: performance.now(), left: 1 });
   };
+  // Click the sun or the moon and the page turns black on white, or back again.
+  const onOrb = (event) => orb && !event.target.closest?.(".card, button, .egg") &&
+    Math.hypot(event.clientX - orb[0], event.clientY - orb[1]) < 32;
+  const flip = async () => {
+    const root = document.documentElement, [x, y] = orb;
+    const turn = () => { root.classList.toggle("flipped"); };
+    if (!document.startViewTransition || still.matches) { turn(); return; }
+    root.classList.add("flipping");
+    const change = document.startViewTransition(turn);
+    await change.ready.then(() => root.animate(
+      { clipPath: [`circle(20px at ${x}px ${y}px)`, `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)`] },
+      { duration: 700, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" }), () => {});
+    await change.finished;
+    root.classList.remove("flipping");
+  };
+  if (SITE.sky) {
+    document.addEventListener("click", (event) => { if (onOrb(event)) flip(); });
+    addEventListener("pointermove", (event) => { document.documentElement.style.cursor = onOrb(event) ? "pointer" : ""; }, { passive: true });
+  }
   // Only clicks beside the cards, so using the page does not shake it.
   document.addEventListener("pointerdown", (event) => {
     if (!event.target.closest(".card, button, .egg")) PAGE.ripple(event.clientX, event.clientY);

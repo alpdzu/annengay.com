@@ -28,6 +28,12 @@ body {
   font: 400 16px/1.5 "Cantarell", system-ui, sans-serif;
 }
 
+/* Black on white, after a click on the sun or moon. Pictures keep their own colors. */
+.flipped { filter: invert(1); background: var(--black); color-scheme: light; }
+.flipped body { background: none; }   /* or it would cover the lines and the sky */
+.flipped :is(.avatar, .eyes, .sleeper img, .egg) { filter: invert(1); }
+.flipping::view-transition-old(root), .flipping::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
 /* Holds the smoke, behind everything else */
 .backdrop {
   position: fixed;
@@ -59,7 +65,11 @@ body {
   font-weight: 700;
   cursor: pointer;
 }
-.waiting .enter { display: grid; }
+.waiting .enter { display: grid; align-content: center; justify-items: center; gap: 24px; }
+.sleeper { position: relative; width: 128px; height: 128px; }
+.sleeper img { display: block; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+.sleeper .eyes .lid { transform: none; transition-duration: .24s; }
+.sleeper.awake .eyes .lid { transform: translateY(-100%); }
 .enter span {
   padding: 16px 28px;
   border-radius: 24px;
@@ -190,6 +200,11 @@ h1 sup {
 .asleep::after { right: -8px; top: -4px; font-size: 18px; animation-delay: .5s; }
 @keyframes snore { 0% { opacity: 0; translate: -6px 6px; } 30%, 60% { opacity: 1; } 100% { opacity: 0; translate: 4px -8px; } }
 
+/* Things the class moves throw around */
+.thrown { position: fixed; z-index: 4; pointer-events: none; }
+.thrown svg { display: block; width: 100%; height: 100%; fill: var(--white); stroke: var(--black); stroke-width: 1.5; }
+.shot { font: 800 20px/1.1 "Cantarell", sans-serif; white-space: pre; text-align: center; -webkit-text-stroke: 4px var(--black); paint-order: stroke fill; }
+
 /* Terminal box: last on the page, or beside the profile when there is room */
 .fetch {
   display: grid;
@@ -240,6 +255,9 @@ h1 sup {
 .game-rows dd { text-align: right; }
 .game-most { margin: 12px 0 4px; font-weight: 700; }
 .game-classes { grid-template-columns: auto 1fr; }
+.game-classes button { width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.game-classes button:hover { color: var(--white); text-decoration: underline; text-underline-offset: 3px; }
+.game-classes button:focus-visible { outline: 2px solid var(--white); outline-offset: 1px; }
 .game-classes dd { display: grid; grid-template-columns: 1fr 6ch; gap: 8px; align-items: center; text-align: right; }
 .game-updated { margin-top: 12px; color: var(--soft); }
 .entering .game-classes i { transform-origin: left; animation: grow .9s cubic-bezier(.22, 1, .36, 1) .45s both; }
@@ -251,7 +269,9 @@ h1 sup {
 .heart h2 { font-size: 14px; font-weight: 400; color: var(--soft); }
 .rate { display: flex; align-items: baseline; gap: 8px; color: var(--soft); font-size: 14px; line-height: 1; }
 .rate strong { min-width: 2ch; color: var(--white); font-size: 48px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.rate svg { width: 20px; height: 20px; margin-left: auto; align-self: center; fill: var(--white); }
+#listen { margin: -8px -8px -8px auto; align-self: center; }
+#listen svg { width: 20px; height: 20px; fill: currentColor; }
+#listen[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--white); }
 .trace { position: relative; flex: 1; min-height: 88px; }
 .trace canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rhythm { color: var(--soft); font-size: 14px; }
@@ -456,8 +476,18 @@ div.link { cursor: default; }
 .volume input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--white); }
 .volume input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--white); }
 .volume input:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; border-radius: 4px; }
+.controls { display: flex; gap: 4px; }
+.controls button, #listen { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--white); cursor: pointer; }
+.controls button:hover, #listen:hover { background: var(--white); color: var(--black); }
+.controls button:active, #listen:active { scale: .96; }
+.controls button:focus-visible, #listen:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.controls svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.controls .go { fill: currentColor; }
+#play.playing .go, #play:not(.playing) .wait { display: none; }
+#play .wait { stroke-width: 4; stroke-linecap: butt; }
 .time {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   margin-top: 4px;
   font-variant-numeric: tabular-nums;

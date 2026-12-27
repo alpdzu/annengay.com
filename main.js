@@ -12,6 +12,7 @@ const PAGE = {};
       links: "Links", copy: "Copy", copied: "Copied", notSet: "not set",
       noText: "Not written yet", total: "Total", recent: "Last 2 weeks", achievements: "Achievements", most: "Most Played Classes", h: "h",
       seek: "Song position", volume: "Volume",
+      back: "Back 10 seconds", skip: "Forward 10 seconds",
       musicOn: "Play music", musicOff: "Mute music", song: "About the song",
       online: "Online", idle: "Idle", dnd: "Do not disturb", offline: "Offline",
       mine: "{} for me", updated: "Updated {}", playing: "Playing right now", hit: "Hit the logo", minutes: "min",
@@ -21,6 +22,7 @@ const PAGE = {};
       links: "Bağlantılar", copy: "Kopyala", copied: "Kopyalandı", notSet: "ayarlanmadı",
       noText: "Henüz yazılmadı", total: "Toplam", recent: "Son 2 hafta", achievements: "Başarımlar", most: "En Çok Oynadığım Sınıflar", h: "sa",
       seek: "Şarkının konumu", volume: "Ses düzeyi",
+      back: "10 saniye geri", skip: "10 saniye ileri",
       musicOn: "Müziği aç", musicOff: "Müziği kapat", song: "Şarkı hakkında",
       online: "Çevrimiçi", idle: "Boşta", dnd: "Rahatsız etmeyin", offline: "Çevrimdışı",
       mine: "Bende saat {}", updated: "{} güncellendi", playing: "Şu an oynuyorum", hit: "Logoya vur", minutes: "dk",
@@ -168,7 +170,14 @@ const PAGE = {};
       const bar = make("dd", "");
       bar.style.setProperty("--part", one.hours / (top[0].hours || 1));
       bar.append(make("i", ""), make("span", hours(one.hours)));
-      return [make("dt", one.name), bar];
+      const name = make("dt", SITE.classMoves ? "" : one.name);
+      if (SITE.classMoves) {
+        const button = make("button", one.name);
+        button.type = "button";
+        button.addEventListener("click", () => PAGE.move?.(one.name));
+        name.append(button);
+      }
+      return [name, bar];
     }));
     $("game-updated").textContent = ui.updated.replace("{}", ago(tf2.updated));
   };
@@ -245,12 +254,18 @@ const PAGE = {};
   };
   const setUpPresence = () => {
     if (!SITE.discordId) return;
+    let failed = 0;
     const update = async () => {
       if (document.hidden) return;
       try {
         const answer = await fetch("https://api.lanyard.rest/v1/users/" + encodeURIComponent(SITE.discordId));
-        presence = answer.ok ? (await answer.json()).data : null;
-      } catch { presence = null; }
+        if (!answer.ok) throw new Error(answer.status);
+        presence = (await answer.json()).data;
+        failed = 0;
+      } catch {
+        // One lost answer is no news. After three in a row the status is too old to show.
+        if (++failed >= 3) presence = null;
+      }
       showPresence();
       showGame();
     };
@@ -283,6 +298,7 @@ const PAGE = {};
       resting = status === "offline" ? 1 : status === "idle" ? 0.45 : 0;
       close(resting);
       eyes.parentElement.classList.toggle("asleep", resting === 1);
+      document.querySelector("link[rel=icon]").href = resting === 1 ? "assets/favicon-asleep.png" : "assets/favicon.png";
     };
     // The plain picture stays until all parts are there.
     Promise.all(parts).then(() => { $("avatar").src = "assets/bear.png"; eyes.hidden = false; }, () => {});
@@ -395,6 +411,13 @@ const PAGE = {};
     const text = music.paused ? UI[lang].musicOn : UI[lang].musicOff;
     // Only a visitor who muted it sees the muted icon, not one still waiting for sound.
     $("sound").classList.toggle("playing", wanted);
+    $("play").classList.toggle("playing", !music.paused);
+    $("play").setAttribute("aria-label", text);
+    $("play").title = text;
+    for (const id of ["back", "skip"]) {
+      $(id).setAttribute("aria-label", UI[lang][id]);
+      $(id).title = UI[lang][id];
+    }
     $("sound").setAttribute("aria-label", text);
     $("sound").title = text;
   };
@@ -425,6 +448,14 @@ const PAGE = {};
       dragging = false;
       showTime();
     });
+    const jump = (by) => {
+      if (!Number.isFinite(music.duration)) return;
+      music.currentTime = (music.currentTime + by + music.duration) % music.duration;
+      showTime();
+    };
+    $("back").addEventListener("click", () => jump(-10));
+    $("skip").addEventListener("click", () => jump(10));
+    $("play").addEventListener("click", () => $("sound").click());
     music.addEventListener("loadedmetadata", showLength);
     music.addEventListener("durationchange", showLength);
     music.addEventListener("timeupdate", showTime);
@@ -549,7 +580,10 @@ const PAGE = {};
     // iPhones don't let a page change the volume, so they get no slider.
     if (Math.abs(music.volume - SITE.music.volume) < 0.01) {
       const slider = $("volume");
-      try { music.volume = Number(localStorage.getItem("volume")) || SITE.music.volume; } catch { /* keep the default */ }
+      try {
+        const saved = localStorage.getItem("volume");
+        if (saved !== null && saved >= 0 && saved <= 1) music.volume = Number(saved);
+      } catch { /* keep the default */ }
       const paint = () => slider.style.setProperty("--fill", slider.value + "%");
       slider.value = Math.round(music.volume * 100);
       paint();
@@ -611,9 +645,14 @@ const PAGE = {};
       setTimeout(() => root.classList.remove("entering"), 1200 + steps.length * 50);
     };
     if (entered) { reveal(); return; }
+    const sleepy = SITE.sleepyEnter && SITE.liveBear;
+    $("sleeper").hidden = !sleepy;
     $("enter").addEventListener("click", () => {
+      if (entered) return;
       entered = true;
-      reveal();
+      if (!sleepy || matchMedia("(prefers-reduced-motion: reduce)").matches) { reveal(); return; }
+      $("sleeper").classList.add("awake");
+      setTimeout(reveal, 480);   // long enough to see it open its eyes
     });
     // Enter or space works without having to tab to the button first.
     document.addEventListener("keydown", (event) => {

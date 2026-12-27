@@ -51,6 +51,16 @@ const SITE = {
   // slow while you sleep, fast in a game or when someone pokes the bear. false removes it.
   heart: true,
 
+  // The bear sleeps on the first screen and wakes up when someone enters.
+  sleepyEnter: true,
+
+  // Click a class in the TF2 box, or type its name anywhere, to see its move.
+  classMoves: true,
+
+  // A sky over the lines: the sun or tonight's real moon, where it would be on your clock.
+  // Clicking it turns the page black on white, and back.
+  sky: true,
+
   // Lines behind the page that move with the song. false turns them off.
   ridges: true,
 

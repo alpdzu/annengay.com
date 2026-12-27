@@ -8,9 +8,9 @@
   $("heart").hidden = false;
 
   const TEXT = {
-    en: { title: "The bear's heartbeat", unit: "beats per minute", slow: "sinus bradycardia", normal: "sinus rhythm", fast: "sinus tachycardia",
+    en: { title: "The bear's heartbeat", listen: "Listen to the heart", hush: "Stop listening", unit: "beats per minute", slow: "sinus bradycardia", normal: "sinus rhythm", fast: "sinus tachycardia",
       why: { scared: "Startled", watching: "Watching your cursor", gaming: "In a game", offline: "Asleep", idle: "Sleepy", music: "Listening to the song", online: "Calm", dnd: "Focused" } },
-    tr: { title: "Ayının kalp atışı", unit: "atım/dakika", slow: "sinüs bradikardisi", normal: "sinüs ritmi", fast: "sinüs taşikardisi",
+    tr: { title: "Ayının kalp atışı", listen: "Kalbi dinle", hush: "Dinlemeyi bırak", unit: "atım/dakika", slow: "sinüs bradikardisi", normal: "sinüs ritmi", fast: "sinüs taşikardisi",
       why: { scared: "Korktu", watching: "İmlecini izliyor", gaming: "Oyunda", offline: "Uyuyor", idle: "Uykulu", music: "Şarkıyı dinliyor", online: "Sakin", dnd: "Odaklanmış" } },
   };
 
@@ -90,9 +90,50 @@
     pen.fill();
   };
 
+  // The stethoscope: a low "lub" when the valves close after the peak, a shorter "dub"
+  // at the end of the T wave. The song goes quiet while you listen.
+  let ears = null, before = 1;
+  const thump = (at, low, long, loud) => {
+    const tone = ears.createOscillator(), gain = ears.createGain();
+    tone.frequency.setValueAtTime(low * 1.5, at);
+    tone.frequency.exponentialRampToValueAtTime(low, at + long);
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(loud, at + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + long);
+    tone.connect(gain).connect(ears.destination);
+    tone.start(at);
+    tone.stop(at + long + 0.02);
+  };
+  const nameButton = () => {
+    const text = TEXT[document.documentElement.lang] || TEXT.en;
+    $("listen").setAttribute("aria-pressed", String(Boolean(ears)));
+    $("listen").setAttribute("aria-label", text.listen);
+    $("listen").title = ears ? text.hush : text.listen;
+  };
+  $("listen").addEventListener("click", () => {
+    const { music } = PAGE;
+    if (ears) {
+      ears.close();
+      ears = null;
+      if (music) music.volume = before;
+    } else {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      ears = new Context();
+      if (music) { before = music.volume; music.volume = before * 0.15; }
+    }
+    nameButton();
+  });
+  // Moving the volume slider while listening is a new choice, not something to undo.
+  $("volume").addEventListener("input", () => { if (ears && PAGE.music) before = PAGE.music.volume; });
+
   const beat = () => {
     rr = 60 / rate;
     label();
+    if (ears?.state === "running" && !document.hidden) {
+      thump(ears.currentTime + 0.03, 46, 0.13, 0.7);
+      thump(ears.currentTime + 0.03 + 0.31 * Math.sqrt(rr), 62, 0.09, 0.42);
+    }
     if (!still.matches && !document.hidden) {
       $("rate-icon").animate([{ transform: "scale(1.18)" }, { transform: "none" }], { duration: 260, easing: "ease-out" });
     }
@@ -144,6 +185,7 @@
   };
 
   PAGE.poke = () => { scared = 5; if (still.matches) label(); };
+  PAGE.soothe = () => { scared = stress = 0; rate = Math.min(rate, 72); label(); };
   addEventListener("pointermove", (event) => {
     if (pointer) {
       moved = Math.hypot(event.clientX - pointer[0], event.clientY - pointer[1]);
@@ -153,7 +195,8 @@
   }, { passive: true });
 
   new ResizeObserver(resize).observe(canvas);
-  new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  nameButton();
+  new MutationObserver(() => { label(); nameButton(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   label();
   if (still.matches) setInterval(() => { live(1); label(); draw(); }, 1000);
   else requestAnimationFrame(tick);

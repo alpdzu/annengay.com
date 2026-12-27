@@ -119,6 +119,8 @@
   };
 
   // Positions use the screen height as 1, with y pointing up.
+  const BURN = 2600;     // milliseconds a burst lasts
+  let burnUntil = 0;
   let mouse = null, brush = null, lastMove = 0, lastFrame = 0, frame = 0;
 
   const tick = (now) => {
@@ -126,6 +128,13 @@
     lastFrame = now;
     const time = (now / 1000) % 1000;
 
+    // A burst that needs no cursor: it runs along the bottom of the page.
+    const burning = now < burnUntil;
+    if (burning) {
+      const part = 1 - (burnUntil - now) / BURN;
+      mouse = [aspect * (0.5 + 0.55 * Math.sin(part * Math.PI * 5)), 0.08 + 0.3 * part + 0.06 * Math.sin(part * 40)];
+      lastMove = now;
+    }
     brush ??= mouse;
     const from = brush;
     const ease = 1 - Math.exp(-14 * dt);
@@ -139,7 +148,7 @@
     gl.uniform1f(step.at.aspect, aspect);
     gl.uniform1f(step.at.time, time);
     gl.uniform1f(step.at.dt, dt);
-    gl.uniform1f(step.at.radius, RADIUS);
+    gl.uniform1f(step.at.radius, burning ? 0.09 : RADIUS);
     gl.uniform1f(step.at.fade, FADE);
     gl.uniform1f(step.at.ink, (1 - Math.exp(-26 * dt)) * Math.min(1, speed * 2));
     gl.uniform2f(step.at.from, from[0], from[1]);
@@ -167,6 +176,12 @@
     if (!frame) { lastFrame = 0; frame = requestAnimationFrame(tick); }
   }, { passive: true });
   addEventListener("pointerdown", (event) => { if (event.pointerType === "touch") brush = null; }, { passive: true });
+
+  PAGE.burn = () => {
+    burnUntil = performance.now() + BURN;
+    mouse = brush = [0, 0.08];
+    if (!frame) { lastFrame = 0; frame = requestAnimationFrame(tick); }
+  };
 
   resize();
   new ResizeObserver(() => {
