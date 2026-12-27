@@ -37,16 +37,23 @@ const SITE = {
     creditLink: { label: "cademann.com", url: "https://cademann.com" },
   },
 
+  // White logos shown where a text says {games}. The name appears on hover.
+  games: [
+    { name: "Team Fortress 2", image: "assets/tf2.png" },
+    { name: "Deadlock", image: "assets/deadlock.png" },
+  ],
+
   // Text sections. Click a title to open or close it.
   //   text   use \n for a new line. If a language is empty, the section
   //          is hidden in that language on the live site
+  //          {games} in a text shows the logos listed under "games" below
   //   open   true = already open when the page loads
   sections: [
     {
       title: { en: "About me", tr: "Hakkımda" },
       text: {
-        en: "Hello, I am Alp.\n\nA medicine student for ~1 year.\n\nI love playing Team Fortress 2 and Deadlock.\n\nIf you'd like to reach me, you can text me on Discord (@alpdzu) or email me at alpdzu@gmail.com.",
-        tr: "Merhaba, ben Alp.\n\nYaklaşık 1 yıldır tıp öğrencisiyim.\n\nTeam Fortress 2 ve Deadlock oynamayı seviyorum.\n\nBana ulaşmak isterseniz discordumdan (@alpdzu) veya alpdzu@gmail.com mail adresimden ulaşabilirsiniz.",
+        en: "Hello, I am Alp.\n\nA medicine student for ~1 year.\n\nMy Favorite Games:\n{games}\n\nIf you'd like to reach me, you can text me on Discord (@alpdzu) or email me at alpdzu@gmail.com.",
+        tr: "Merhaba, ben Alp.\n\nYaklaşık 1 yıldır tıp öğrencisiyim.\n\nEn Sevdiğim Oyunlar:\n{games}\n\nBana ulaşmak isterseniz discordumdan (@alpdzu) veya alpdzu@gmail.com mail adresimden ulaşabilirsiniz.",
       },
       open: true,
     },

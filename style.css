@@ -171,6 +171,7 @@ details p {
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+.games { display: inline-flex; gap: 20px; margin-top: 12px; vertical-align: top; }
 summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 summary:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 

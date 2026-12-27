@@ -70,6 +70,18 @@
     timer = setTimeout(() => { $("status").textContent = ""; }, 2500);
   };
 
+  const gameLogos = () => {
+    const row = document.createElement("span");
+    row.className = "games";
+    row.append(...SITE.games.map((game) => {
+      const img = new Image(44, 44);
+      img.src = game.image;
+      img.alt = img.title = game.name;
+      return img;
+    }));
+    return row;
+  };
+
   const sectionBox = (section) => {
     const box = document.createElement("details");
     box.open = Boolean(section.open);
@@ -79,6 +91,8 @@
     title.textContent = t(section.title);
     const text = document.createElement("p");
     fill(text, sectionText(section), UI[lang].noText);
+    const [before, after] = text.textContent.split("{games}");
+    if (after !== undefined) text.replaceChildren(before, gameLogos(), after);
     box.append(title, text);
     return box;
   };
