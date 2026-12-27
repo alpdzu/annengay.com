@@ -222,7 +222,8 @@
       if (!asleep) {
         for (const [leg, side] of [[-8, 1], [-4, -1], [3.5, -1], [7, 1]]) {
           pen.beginPath();
-          pen.roundRect(leg - 2.1 + swing * side * 1.9 - edge, -7 - edge, 4.2 + edge * 2, 7 + edge * 2, 2);
+          const box = [leg - 2.1 + swing * side * 1.9 - edge, -7 - edge, 4.2 + edge * 2, 7 + edge * 2];
+          if (pen.roundRect) pen.roundRect(...box, 2); else pen.rect(...box);   // Safari before 16
           pen.fill();
         }
       }
