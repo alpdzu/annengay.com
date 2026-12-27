@@ -7,13 +7,19 @@
   const UI = {
     en: {
       links: "Links", copy: "Copy", copied: "Copied", notSet: "not set",
-      noTagline: "Your tagline goes here", noText: "Not written yet",
+      noText: "Not written yet", total: "Total", recent: "Last 2 weeks", achievements: "Achievements", most: "Most played", h: "h",
+      seek: "Song position", volume: "Volume",
       musicOn: "Play music", musicOff: "Mute music", song: "About the song",
+      online: "Online", idle: "Idle", dnd: "Do not disturb", offline: "Offline",
+      doing: ["Playing {}", "Streaming {}", "Listening to {}", "Watching {}", "", "Competing in {}"],
     },
     tr: {
       links: "Bağlantılar", copy: "Kopyala", copied: "Kopyalandı", notSet: "ayarlanmadı",
-      noTagline: "Kısa açıklaman buraya", noText: "Henüz yazılmadı",
+      noText: "Henüz yazılmadı", total: "Toplam", recent: "Son 2 hafta", achievements: "Başarımlar", most: "En çok oynadığım", h: "sa",
+      seek: "Şarkının konumu", volume: "Ses düzeyi",
       musicOn: "Müziği aç", musicOff: "Müziği kapat", song: "Şarkı hakkında",
+      online: "Çevrimiçi", idle: "Boşta", dnd: "Rahatsız etmeyin", offline: "Çevrimdışı",
+      doing: ["{} oynuyor", "{} yayınlıyor", "{} dinliyor", "{} izliyor", "", "{} yarışında"],
     },
   };
 
@@ -70,16 +76,140 @@
     timer = setTimeout(() => { $("status").textContent = ""; }, 2500);
   };
 
-  const gameLogos = () => {
-    const row = document.createElement("span");
-    row.className = "games";
-    row.append(...SITE.games.map((game) => {
-      const img = new Image(44, 44);
-      img.src = game.image;
-      img.alt = img.title = game.name;
-      return img;
+  const copyText = async (text, name) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      say(UI[lang].copied + ": " + text);
+    } catch {
+      say(name + ": " + text);
+    }
+  };
+
+  // Turns [words](target) into something clickable.
+  const richText = (text) => {
+    const parts = [];
+    let end = 0;
+    for (const match of text.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) {
+      parts.push(text.slice(end, match.index));
+      end = match.index + match[0].length;
+      const [, words, target] = match;
+      const copy = target.startsWith("copy:") ? target.slice(5) : "";
+      // Always a link: a real button could be torn from the bracket before it.
+      const el = document.createElement("a");
+      el.className = "inline";
+      el.textContent = words;
+      if (copy) {
+        el.href = "#";
+        el.role = "button";
+        el.title = UI[lang].copy + ": " + copy;
+        el.addEventListener("click", (event) => { event.preventDefault(); copyText(copy, words); });
+        el.addEventListener("keydown", (event) => {
+          if (event.key === " ") { event.preventDefault(); el.click(); }
+        });
+      } else {
+        el.href = target;
+        if (!target.startsWith("mailto:")) { el.target = "_blank"; el.rel = "noopener"; }
+      }
+      parts.push(el);
+    }
+    return [...parts, text.slice(end)];
+  };
+
+  const showFetch = () => {
+    const box = SITE.fastfetch;
+    $("fetch").hidden = !box;
+    if (!box) return;
+    $("fetch-title").textContent = box.title;
+    $("fetch-rows").replaceChildren(...box.rows.flatMap(([key, value]) => {
+      const dt = document.createElement("dt");
+      const dd = document.createElement("dd");
+      dt.textContent = key;
+      dd.textContent = t(value);
+      return [dt, dd];
     }));
-    return row;
+  };
+
+  // Favorite game, with numbers from Steam. Without them only the logo shows.
+  let tf2 = null;
+  const showGame = () => {
+    const game = SITE.favoriteGame;
+    $("game").hidden = !game;
+    if (!game) return;
+    const ui = UI[lang];
+    $("game-title").textContent = t(game.title);
+    $("game-logo").src = game.image;
+    $("game-name").textContent = game.name;
+    $("game-stats").hidden = !tf2;
+    if (!tf2) return;
+
+    const hours = (n) => n.toLocaleString(lang) + " " + ui.h;
+    const make = (tag, text) => {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      return el;
+    };
+    const rows = [
+      [ui.recent, hours(tf2.recent)],
+      [ui.achievements, tf2.achievements.join("/")],
+    ];
+    if (tf2.total) rows.unshift([ui.total, hours(tf2.total)]);
+    $("game-rows").replaceChildren(...rows.flatMap(([key, value]) => [make("dt", key), make("dd", value)]));
+
+    const top = tf2.classes.slice(0, game.classes);
+    $("game-most").textContent = ui.most;
+    $("game-classes").replaceChildren(...top.flatMap((one) => {
+      const bar = make("dd", "");
+      bar.style.setProperty("--part", one.hours / (top[0].hours || 1));
+      bar.append(make("i", ""), make("span", hours(one.hours)));
+      return [make("dt", one.name), bar];
+    }));
+  };
+  const setUpGame = async () => {
+    if (!SITE.favoriteGame) return;
+    // The fresh numbers, or the copy that came with the site if those can't be read.
+    for (const url of ["https://raw.githubusercontent.com/alpdzu/annengay.com/data/tf2.json", "tf2.json"]) {
+      try {
+        const answer = await fetch(url);
+        if (!answer.ok) continue;
+        tf2 = await answer.json();
+        showGame();
+        return;
+      } catch { /* try the next one */ }
+    }
+  };
+
+  // Live Discord status, read from Lanyard. Nothing is shown if it can't be read.
+  let presence = null;
+  const showPresence = () => {
+    const ui = UI[lang];
+    // Without an ID, your own computer shows an example so you can see the look.
+    const example = !SITE.discordId && preview;
+    const now = example
+      ? { discord_status: "online", activities: [{ type: 0, name: "Deadlock" }] }
+      : presence;
+    $("dot").hidden = $("presence").hidden = !now;
+    if (!now) return;
+    const status = ["online", "idle", "dnd"].includes(now.discord_status) ? now.discord_status : "offline";
+    const activity = (now.activities || []).find((a) => a.name && ui.doing[a.type]);
+    const what = activity && (activity.type === 2 && activity.details ? activity.details : activity.name);
+    $("dot").dataset.status = status;
+    $("presence").replaceChildren(icon("discord"),
+      ui[status] + (activity ? " · " + ui.doing[activity.type].replace("{}", () => what) : ""));
+    $("presence").classList.toggle("empty", example);
+  };
+  const setUpPresence = () => {
+    if (!SITE.discordId) return;
+    const update = async () => {
+      if (document.hidden) return;
+      try {
+        const answer = await fetch("https://api.lanyard.rest/v1/users/" + encodeURIComponent(SITE.discordId));
+        presence = answer.ok ? (await answer.json()).data : null;
+      } catch { presence = null; }
+      showPresence();
+    };
+    update();
+    setInterval(update, 30000);
+    document.addEventListener("visibilitychange", update);
   };
 
   const sectionBox = (section) => {
@@ -91,8 +221,7 @@
     title.textContent = t(section.title);
     const text = document.createElement("p");
     fill(text, sectionText(section), UI[lang].noText);
-    const [before, after] = text.textContent.split("{games}");
-    if (after !== undefined) text.replaceChildren(before, gameLogos(), after);
+    text.replaceChildren(...richText(text.textContent));
     box.append(title, text);
     return box;
   };
@@ -105,14 +234,7 @@
     if (link.copy) {
       el.type = "button";
       el.title = ui.copy + ": " + link.copy;
-      el.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(link.copy);
-          say(ui.copied + ": " + link.copy);
-        } catch {
-          say(t(link.label) + ": " + link.copy);
-        }
-      });
+      el.addEventListener("click", () => copyText(link.copy, t(link.label)));
     } else if (link.url) {
       el.href = link.url;
       if (!link.url.startsWith("mailto:")) {
@@ -155,12 +277,31 @@
     Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
 
   const setUpSong = () => {
+    const seek = $("seek");
+    let dragging = false;
     const showLength = () => {
-      if (Number.isFinite(music.duration)) $("total").textContent = clock(music.duration);
+      if (!Number.isFinite(music.duration)) return;
+      $("total").textContent = clock(music.duration);
+      seek.max = Math.floor(music.duration);
+      showTime();
     };
+    const position = () => dragging ? Number(seek.value) : music.currentTime;
+    const showTime = () => {
+      if (!dragging) seek.value = music.currentTime;
+      $("now").textContent = clock(position());
+      seek.setAttribute("aria-valuetext", clock(position()));
+      draw();
+    };
+    // While dragging only the time moves; the song jumps when you let go.
+    seek.addEventListener("input", () => { dragging = true; showTime(); });
+    seek.addEventListener("change", () => {
+      music.currentTime = Number(seek.value);
+      dragging = false;
+      showTime();
+    });
     music.addEventListener("loadedmetadata", showLength);
     music.addEventListener("durationchange", showLength);
-    music.addEventListener("timeupdate", () => { $("now").textContent = clock(music.currentTime); });
+    music.addEventListener("timeupdate", showTime);
     $("song").hidden = false;
 
     // Oscilloscope: one soft line that follows the sound wave.
@@ -192,7 +333,28 @@
         pen.quadraticCurveTo(x(i), y(i), (x(i) + x(i + 1)) / 2, (y(i) + y(i + 1)) / 2);
       }
       pen.lineTo(x(POINTS - 1), y(POINTS - 1));
+      pen.globalAlpha = 0.35;
       pen.stroke();
+      pen.globalAlpha = 1;
+
+      // The part already played is bright, with a dot where the song is now.
+      const done = music.duration ? Math.min(1, position() / music.duration) : 0;
+      const at = 6 + done * (width - 12);
+      pen.save();
+      pen.beginPath();
+      pen.rect(0, 0, at, height);
+      pen.clip();
+      pen.beginPath();
+      pen.moveTo(x(0), y(0));
+      for (let i = 1; i < POINTS - 1; i++) {
+        pen.quadraticCurveTo(x(i), y(i), (x(i) + x(i + 1)) / 2, (y(i) + y(i + 1)) / 2);
+      }
+      pen.stroke();
+      pen.restore();
+      pen.fillStyle = "#FFFFFF";
+      pen.beginPath();
+      pen.arc(at, y(Math.round(done * (POINTS - 1))), 5, 0, Math.PI * 2);
+      pen.fill();
     };
 
     const tick = () => {
@@ -258,6 +420,20 @@
     music.preload = "metadata"; // enough to know the length
     music.loop = true;
     music.volume = SITE.music.volume;
+    // iPhones don't let a page change the volume, so they get no slider.
+    if (Math.abs(music.volume - SITE.music.volume) < 0.01) {
+      const slider = $("volume");
+      try { music.volume = Number(localStorage.getItem("volume")) || SITE.music.volume; } catch { /* keep the default */ }
+      const paint = () => slider.style.setProperty("--fill", slider.value + "%");
+      slider.value = Math.round(music.volume * 100);
+      paint();
+      $("volume-row").hidden = false;
+      slider.addEventListener("input", () => { music.volume = slider.value / 100; paint(); });
+      slider.addEventListener("change", () => {
+        try { localStorage.setItem("volume", String(music.volume)); } catch { /* private mode */ }
+        if (!wanted && music.volume) $("sound").click(); // turning it up also unmutes
+      });
+    }
     music.src = SITE.music.file;
     music.addEventListener("play", labelSound);
     music.addEventListener("pause", labelSound);
@@ -295,7 +471,7 @@
   const setUpEnter = () => {
     const root = document.documentElement;
     const reveal = () => {
-      const steps = document.querySelectorAll(".profile > :not(.sections, .links, .status, noscript), details, .links li, .song > *");
+      const steps = document.querySelectorAll(".profile > :not(.sections, .links, noscript), details, .links li, .song > *");
       steps.forEach((el, i) => { el.dataset.step = ""; el.style.setProperty("--i", i); });
       root.classList.add("entering");
       root.classList.remove("waiting");
@@ -318,7 +494,13 @@
     document.title = t(SITE.name);
     showName(t(SITE.name));
     $("enter-text").textContent = t(SITE.enter);
-    fill($("tagline"), t(SITE.tagline), UI[lang].noTagline);
+    $("tagline").textContent = t(SITE.tagline);
+    $("tagline").hidden = !t(SITE.tagline);
+    showFetch();
+    showGame();
+    showPresence();
+    $("seek").setAttribute("aria-label", UI[lang].seek);
+    $("volume").setAttribute("aria-label", UI[lang].volume);
     $("sections").replaceChildren(
       ...SITE.sections.filter((s) => preview || sectionText(s)).map(sectionBox));
     $("links").setAttribute("aria-label", UI[lang].links);
@@ -352,6 +534,8 @@
   if (SITE.avatar) $("avatar").src = SITE.avatar;
   else $("avatar").remove();
   render();
+  setUpPresence();
+  setUpGame();
   setUpEnter();
   if (music) setUpMusic();
 })();

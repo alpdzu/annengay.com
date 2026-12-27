@@ -1,0 +1,26 @@
+# Refreshes the TF2 numbers on the site. The result goes to its own branch,
+# "data", so the main branch stays free of automatic commits.
+name: Update TF2 stats
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: tf2
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp tf2.json previous.json
+          if git fetch --depth=1 origin data; then git show FETCH_HEAD:tf2.json > previous.json; fi
+          python3 .github/tf2.py previous.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          blob=$(git hash-object -w tf2.json)
+          tree=$(printf '100644 blob %s\ttf2.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" -m "TF2 stats")
+          git push --force origin "$commit:refs/heads/data"

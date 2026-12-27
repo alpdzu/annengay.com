@@ -62,21 +62,90 @@
 
   <main class="stack">
     <div class="card profile">
-      <img class="avatar" id="avatar" src="assets/avatar.png" alt="" width="96" height="96">
+      <div class="pic">
+        <img class="avatar" id="avatar" src="assets/avatar.png" alt="" width="96" height="96">
+        <span class="dot" id="dot" hidden></span>
+      </div>
       <h1 id="name">alp<sup>dzu</sup></h1>
+      <p class="presence" id="presence" hidden></p>
       <p class="tagline" id="tagline" hidden></p>
       <div class="sections" id="sections"></div>
       <ul class="links" id="links" aria-label="Links"></ul>
       <noscript><p class="tagline">Turn on JavaScript to see the links.</p></noscript>
-      <p class="status" id="status" role="status"></p>
     </div>
 
     <section class="card song" id="song" hidden>
       <p><span id="credit"></span> <a id="credit-link" target="_blank" rel="noopener"></a></p>
-      <canvas id="scope" aria-hidden="true"></canvas>
+      <div class="wave">
+        <canvas id="scope" aria-hidden="true"></canvas>
+        <input id="seek" type="range" min="0" max="0" step="5" value="0">
+      </div>
       <p class="time"><span id="now">0:00</span><span id="total">-:--</span></p>
+      <label class="volume" id="volume-row" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4.500v-15L7 9Z"/><path class="arc" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6a8.400 8.400 0 0 1 0 12"/></svg>
+        <input id="volume" type="range" min="0" max="100" step="1">
+      </label>
+    </section>
+
+    <section class="card game" id="game" hidden>
+      <h2 id="game-title"></h2>
+      <img class="spin" id="game-logo" alt="" width="104" height="104">
+      <p class="game-name" id="game-name"></p>
+      <div id="game-stats" hidden>
+        <dl class="game-rows" id="game-rows"></dl>
+        <p class="game-most" id="game-most"></p>
+        <dl class="game-classes" id="game-classes"></dl>
+      </div>
+    </section>
+
+    <section class="card fetch" id="fetch" aria-label="fastfetch" hidden>
+      <p class="prompt"><span aria-hidden="true">~&gt; </span>fastfetch</p>
+      <!-- CachyOS logo as drawn by fastfetch -->
+      <svg class="logo" viewBox="0 0 324 264" aria-hidden="true">
+        <text x="66" y="10" textLength="162">.-------------------------:</text>
+        <text x="60" y="22" textLength="168">.+=========================.</text>
+        <text x="54" y="34" textLength="162">:++===++==================-</text>
+        <text x="258" y="34" textLength="24">:++-</text>
+        <text x="48" y="46" textLength="162">:*++====+++++=============-</text>
+        <text x="258" y="46" textLength="24">.==:</text>
+        <text x="42" y="58" textLength="162">-*+++=====+***++==========:</text>
+        <text x="36" y="70" textLength="162">=*++++========------------:</text>
+        <text x="30" y="82" textLength="78">=*+++++=====-</text>
+        <text x="234" y="82" textLength="18">...</text>
+        <text x="18" y="94" textLength="84">.+*+++++=-===:</text>
+        <text x="222" y="94" textLength="42">.=+++=:</text>
+        <text x="12" y="106" textLength="84">:++++=====-==:</text>
+        <text x="222" y="106" textLength="42">-*****+</text>
+        <text x="6" y="118" textLength="84">:++========-=.</text>
+        <text x="222" y="118" textLength="42">.=+**+.</text>
+        <text x="0" y="130" textLength="84">.+==========-.</text>
+        <text x="240" y="130" textLength="6">.</text>
+        <text x="6" y="142" textLength="78">:+++++++====-</text>
+        <text x="276" y="142" textLength="42">.--==-.</text>
+        <text x="12" y="154" textLength="84">:++==========.</text>
+        <text x="270" y="154" textLength="54">:+++++++:</text>
+        <text x="18" y="166" textLength="84">.-===========.</text>
+        <text x="270" y="166" textLength="54">=*****+*+</text>
+        <text x="24" y="178" textLength="84">.-===========:</text>
+        <text x="270" y="178" textLength="54">.+*****+:</text>
+        <text x="36" y="190" textLength="234">-=======++++:::::::::::::::::::::::::-:</text>
+        <text x="282" y="190" textLength="30">.---:</text>
+        <text x="42" y="202" textLength="228">:======++++====+++******************=.</text>
+        <text x="48" y="214" textLength="210">:=====+++==========++++++++++++++*-</text>
+        <text x="54" y="226" textLength="198">.====++==============++++++++++*-</text>
+        <text x="60" y="238" textLength="186">.===+==================+++++++:</text>
+        <text x="66" y="250" textLength="174">.-=======================+++:</text>
+        <text x="78" y="262" textLength="156">..........................</text>
+      </svg>
+      <div class="specs">
+        <p id="fetch-title"></p>
+        <dl id="fetch-rows"></dl>
+        <p class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></p>
+      </div>
     </section>
   </main>
+
+  <p class="status" id="status" role="status"></p>
 
   <button class="sound" id="sound" type="button" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true">

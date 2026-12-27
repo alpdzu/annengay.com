@@ -1,0 +1,47 @@
+{
+ "total": 1529,
+ "recent": 2.3,
+ "achievements": [
+  444,
+  520
+ ],
+ "classes": [
+  {
+   "name": "Pyro",
+   "hours": 274
+  },
+  {
+   "name": "Soldier",
+   "hours": 167
+  },
+  {
+   "name": "Spy",
+   "hours": 163
+  },
+  {
+   "name": "Scout",
+   "hours": 143
+  },
+  {
+   "name": "Engineer",
+   "hours": 97
+  },
+  {
+   "name": "Demoman",
+   "hours": 82
+  },
+  {
+   "name": "Heavy",
+   "hours": 70
+  },
+  {
+   "name": "Sniper",
+   "hours": 66
+  },
+  {
+   "name": "Medic",
+   "hours": 39
+  }
+ ],
+ "updated": "2026-12-27T12:38Z"
+}
