@@ -72,17 +72,20 @@
     const free = (width - 1024) / 2, inside = Math.max(0, free - 80) * ((part * 2) % 1);
     const x = free < 90 ? width * (0.06 + 0.88 * part) : part < 0.5 ? 40 + inside : width - free + 40 + inside;
     const y = top * (1.02 - 0.8 * Math.sin(part * Math.PI)), size = 20;
-    orb = [x, y];
+    // On narrow screens the boxes would cover it, so it only shows before entering.
+    const shown = free >= 90 || document.documentElement.classList.contains("waiting");
+    orb = shown ? [x, y] : null;
     if (night) {
       for (let i = 0; i < 90; i++) {
         const sx = hash(i + 500) * width, sy = hash(i + 700) * top * 0.96;
-        if (Math.hypot(sx - x, sy - y) < size + 6) continue;
+        if (shown && Math.hypot(sx - x, sy - y) < size + 6) continue;
         const twinkle = still.matches ? 1 : 0.7 + 0.3 * Math.sin(now / 900 + i * 2.1);
         pen.fillStyle = `rgba(255, 255, 255, ${(0.12 + 0.4 * hash(i + 900)) * twinkle})`;
         const dot = i % 11 ? 1.2 : 2;
         pen.fillRect(sx, sy, dot, dot);
       }
     }
+    if (!shown) return;
     pen.fillStyle = BLACK;
     pen.beginPath();
     pen.arc(x, y, size, 0, Math.PI * 2);
