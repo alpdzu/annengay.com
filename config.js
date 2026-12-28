@@ -108,7 +108,7 @@ const SITE = {
   //   note   one small line under the artist (optional)
   //   url    where a click on the album goes (optional)
   favoriteAlbum: {
-    title: { en: "My Favorite Album:", tr: "En Sevdiğim Albüm:" },
+    title: { en: "My Favorite Album:", tr: "Favori Albümüm:" },
     name: "Good Ass Job",
     artist: "Pastelle Collective",
     cover: "assets/album.webp",
