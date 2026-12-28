@@ -145,6 +145,9 @@ const PAGE = {};
     $("album-artist").textContent = album.artist;
     $("album-note").textContent = t(album.note);
     $("album-note").hidden = !t(album.note);
+    const link = $("album-link");
+    if (album.url) link.href = album.url;
+    link.setAttribute("aria-label", album.name + ", " + album.artist);
     // Without a picture, or if it can't be loaded, the title is printed on the sleeve.
     const cover = $("cover");
     const print = () => {
@@ -158,6 +161,8 @@ const PAGE = {};
     const picture = document.createElement("img");
     picture.alt = "";
     picture.addEventListener("error", print);
+    // The middle of the record shows the same picture.
+    picture.addEventListener("load", () => link.style.setProperty("--label", `url("${picture.src}")`));
     picture.src = album.cover;
     cover.replaceChildren(picture);
   };

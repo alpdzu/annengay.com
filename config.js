@@ -109,12 +109,14 @@ const SITE = {
   //   cover  put a picture in /assets and write it here, e.g. "assets/album.jpg".
   //          Leave it "" and the title is printed on a plain sleeve instead.
   //   note   one small line under the artist (optional)
+  //   url    where a click on the album goes (optional)
   favoriteAlbum: {
     title: { en: "My Favorite Album:", tr: "En Sevdiğim Albüm:" },
     name: "Good Ass Job",
     artist: "Pastelle Collective",
     cover: "assets/album.webp",
     note: { en: "15 songs, 66 minutes", tr: "15 şarkı, 66 dakika" },
+    url: "https://www.reddit.com/r/Yedits/comments/1b03o3z/the_pastelle_collective_presents_good_ass_job/",
   },
 
   // Text sections. Click a title to open or close it.

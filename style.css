@@ -31,7 +31,7 @@ body {
 /* Black on white, after a click on the sun or moon. Pictures keep their own colors. */
 .flipped { filter: invert(1); background: var(--black); color-scheme: light; }
 .flipped body { background: none; }   /* or it would cover the lines and the sky */
-.flipped :is(.avatar, .eyes, .sleeper img, .cover img, .egg) { filter: invert(1); }
+.flipped :is(.avatar, .eyes, .sleeper img, .cover img, .egg), .flipped .record::after { filter: invert(1); }
 .flipping::view-transition-old(root), .flipping::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* Holds the smoke, behind everything else */
@@ -279,7 +279,8 @@ h1 sup {
 .album h2 { font-size: 16px; font-weight: 700; }
 .shelf { flex: 1; min-height: 128px; max-height: 176px; margin-block: auto; display: flex; justify-content: center; }
 /* The record sticks out by a third, so the pair is centered as one thing */
-.sleeve { position: relative; height: 100%; aspect-ratio: 1; container-type: inline-size; translate: -16%; }
+.sleeve { position: relative; display: block; height: 100%; aspect-ratio: 1; container-type: inline-size; translate: -16%; color: inherit; transition: translate .7s cubic-bezier(.22, 1, .36, 1); }
+.sleeve:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; border-radius: 4px; }
 .record {
   position: absolute;
   inset: 2%;
@@ -295,6 +296,12 @@ h1 sup {
   -webkit-mask: radial-gradient(circle, #000 70%, #0000 71%);
   mask: radial-gradient(circle, #000 70%, #0000 71%);
 }
+.record { transition: translate .7s cubic-bezier(.22, 1, .36, 1); }
+/* The cover again, on the round label in the middle, with the hole on top */
+.record::after { content: ""; position: absolute; inset: 29%; border-radius: 50%; background: radial-gradient(circle, var(--black) 0 7%, transparent 8%), var(--label, none) center / cover; }
+/* Point at the album and the record slides softly out of its sleeve */
+.sleeve:is(:hover, :focus-visible) { translate: -19%; }
+.sleeve:is(:hover, :focus-visible) .record { translate: 14%; }
 .cover { position: absolute; inset: 0; overflow: hidden; border-radius: 4px; background: var(--white); color: var(--black); }
 .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cover span { position: absolute; left: 8cqw; bottom: 7cqw; font-size: 27cqw; font-weight: 800; line-height: .92; letter-spacing: -.03em; text-align: left; white-space: pre; }
@@ -595,7 +602,7 @@ div.link { cursor: default; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .link, .link::before, .enter span, summary::after, .eyes i { transition: none; }
+  .link, .link::before, .enter span, summary::after, .eyes i, .sleeve, .record { transition: none; }
   .entering .game-classes i, .asleep::before, .asleep::after { animation: none; }
   .spin { animation: none; }
   .entering .card, .entering [data-step] { animation: none; }
