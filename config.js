@@ -96,7 +96,7 @@ const SITE = {
   // your public Steam profile and refresh every few hours (see .github/tf2.py).
   // Set to null for no box.
   favoriteGame: {
-    title: { en: "My Favorite Game:", tr: "En Sevdiğim Oyun:" },
+    title: { en: "My Favorite Game:", tr: "Favori Oyunum:" },
     name: "Team Fortress 2",
     image: "assets/tf2.png",
     classes: 6,   // how many of your most played classes to show
