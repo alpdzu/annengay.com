@@ -53,7 +53,7 @@ const SITE = {
   // Click a class in the TF2 box, or type its name anywhere, to see its move.
   classMoves: true,
 
-  // A sky over the lines: the sun or tonight's real moon, where it would be on your clock.
+  // A sky over the lines: stars, and the sun or tonight's real moon, where it would be on your clock.
   // Clicking it turns the page black on white, and back. At night the Great Bear is up there too.
   sky: true,
 

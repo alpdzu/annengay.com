@@ -110,17 +110,18 @@
     // On narrow screens the boxes would cover it, so it only shows before entering.
     const shown = free >= 90 || document.documentElement.classList.contains("waiting");
     orb = shown ? [x, y] : null;
-    if (night) {
-      for (let i = 0; i < 90; i++) {
-        const sx = hash(i + 500) * width, sy = hash(i + 700) * top * 0.96;
-        if (shown && Math.hypot(sx - x, sy - y) < size + 6) continue;
-        const twinkle = still.matches ? 1 : 0.7 + 0.3 * Math.sin(now / 900 + i * 2.1);
-        pen.fillStyle = `rgba(255, 255, 255, ${(0.12 + 0.4 * hash(i + 900)) * twinkle})`;
-        const dot = i % 11 ? 1.2 : 2;
-        pen.fillRect(sx, sy, dot, dot);
-      }
-      if (free >= 132) drawBear(now, top, free, part < 0.5);
+    // Stars at every hour, day and night: a few bright ones between many faint ones.
+    const stars = Math.round(Math.min(170, Math.max(60, width * top / 5500)));
+    for (let i = 0; i < stars; i++) {
+      const sx = hash(i + 500) * width, sy = hash(i + 700) * top * 0.96;
+      if (shown && Math.hypot(sx - x, sy - y) < size + (night ? 6 : 22)) continue;   // not on the moon or between the sun's rays
+      const twinkle = still.matches ? 1 : 0.7 + 0.3 * Math.sin(now / 900 + i * 2.1), bright = i % 9 === 0;
+      pen.fillStyle = `rgba(255, 255, 255, ${(bright ? 0.95 : 0.3 + 0.45 * hash(i + 900)) * twinkle})`;
+      pen.beginPath();
+      pen.arc(sx, sy, bright ? 1.8 : 1.1, 0, Math.PI * 2);
+      pen.fill();
     }
+    if (night && free >= 132) drawBear(now, top, free, part < 0.5);
     if (!shown) return;
     pen.fillStyle = BLACK;
     pen.beginPath();
