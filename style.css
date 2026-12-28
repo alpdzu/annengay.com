@@ -28,7 +28,7 @@ body {
   font: 400 16px/1.5 "Cantarell", system-ui, sans-serif;
 }
 
-/* Black on white, after a click on the sun or moon. Pictures keep their own colors. */
+/* Black on white, after a click on the moon. Pictures keep their own colors. */
 .flipped { filter: invert(1); background: var(--black); color-scheme: light; }
 .flipped body { background: none; }   /* or it would cover the lines and the sky */
 .flipped :is(.avatar, .eyes, .sleeper img, .cover img, .record, .egg) { filter: invert(1); }

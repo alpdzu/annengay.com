@@ -53,8 +53,8 @@ const SITE = {
   // Click a class in the TF2 box, or type its name anywhere, to see its move.
   classMoves: true,
 
-  // A sky over the lines: stars, and the sun or tonight's real moon, where it would be on your clock.
-  // Clicking it turns the page black on white, and back. At night the Great Bear is up there too.
+  // A sky over the lines: stars, the Great Bear, and tonight's real moon, which moves with your clock.
+  // Clicking the moon turns the page black on white, and back.
   sky: true,
 
   // Fireworks in the sky on New Year's Eve, by your clock.
@@ -66,9 +66,6 @@ const SITE = {
 
   // Lines behind the page that move with the song. false turns them off.
   ridges: true,
-
-  // A small bear that wanders over the lines.
-  walkingBear: true,
 
   // White smoke that follows the cursor. false turns it off.
   smoke: true,

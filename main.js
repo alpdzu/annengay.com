@@ -794,8 +794,6 @@ const PAGE = {};
   Object.defineProperties(PAGE, Object.getOwnPropertyDescriptors({
     music,
     get lang() { return lang; },
-    // online, idle, dnd or offline
-    get status() { return presence ? presence.discord_status : "online"; },
   }));
 
   if (SITE.avatar) $("avatar").src = SITE.avatar;

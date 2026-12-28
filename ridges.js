@@ -7,16 +7,17 @@
   const pen = canvas.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-  const ROWS = 30;
+  const ROWS = 32;
   const POINTS = 96;
-  const STEP = 150;     // milliseconds between two rows
+  const STEP = 220;     // milliseconds between two rows
   const HORIZON = 0.42; // how far down the screen the last row sits
   const BLACK = "#0B0B0C";
 
   const rows = Array.from({ length: ROWS + 1 }, () => new Float32Array(POINTS));
+  const ys = new Float32Array(POINTS);      // the heights of the row being drawn
   const usual = new Float32Array(POINTS);   // how loud each part of the song has been lately
   const ripples = [];
-  let width = 0, height = 0, scale = 1, born = 0, count = 0, last = 0, bins = null, energy = 0;
+  let width = 0, height = 0, scale = 1, born = 0, count = 0, last = 0, bins = null, heard = null, energy = 0;
 
   // Smooth, repeatable noise for the quiet hills
   const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
@@ -29,14 +30,18 @@
     return Math.pow(a, 1.6) * 1.5 + noise(x * 0.8 + n * 0.3 + 90) * 0.05;
   };
 
-  const newRow = (row) => {
+  // The loudest each note got since the last row, so no beat falls between two rows.
+  const hear = () => {
+    if (!PAGE.analyser || PAGE.music.paused) return;
+    heard ??= new Uint8Array(PAGE.analyser.frequencyBinCount);
+    bins ??= new Uint8Array(PAGE.analyser.frequencyBinCount);
+    PAGE.analyser.getByteFrequencyData(heard);
+    for (let b = 0; b < bins.length; b++) if (heard[b] > bins[b]) bins[b] = heard[b];
+  };
+  const newRow = (row, before) => {
     count++;
     const live = PAGE.analyser && !PAGE.music.paused;
-    if (live) {
-      bins ??= new Uint8Array(PAGE.analyser.frequencyBinCount);
-      PAGE.analyser.getByteFrequencyData(bins);
-    }
-    energy += ((live ? 1 : 0) - energy) * 0.12;
+    energy += ((live ? 1 : 0) - energy) * 0.17;
     for (let i = 0; i < POINTS; i++) {
       let high = hill(i, count) * (1 - energy * 0.6);
       if (energy > 0.01 && bins) {
@@ -50,16 +55,26 @@
         // The browser measures after the volume slider, 70 dB from silent to full. Undo that.
         if (loud > 0) loud = Math.min(1, loud - 20 * Math.log10(Math.max(0.02, PAGE.music?.volume ?? 1) / 0.4) / 70);
         // What is louder than a moment ago stands out, so beats and new notes make the peaks.
-        usual[i] += (loud - usual[i]) * 0.07;
+        usual[i] += (loud - usual[i]) * 0.1;
         high += (Math.pow(loud, 2.2) * 0.8 + Math.max(0, loud - usual[i]) * 3.4) * (0.8 + 0.4 * hash(i * 3.7)) * energy;
       }
       row[i] = high;
     }
-    // One pass of smoothing keeps peaks but rounds off the teeth.
-    for (let i = 1; i < POINTS - 1; i++) row[i] = row[i] * 0.5 + (row[i - 1] + row[i + 1]) * 0.25;
+    // Two passes of smoothing keep the peaks but round them off, and a little of the row
+    // before it stays in each one, so the hills flow into each other.
+    for (let pass = 0; pass < 2; pass++) {
+      let before = row[0];
+      for (let i = 1; i < POINTS - 1; i++) {
+        const here = row[i];
+        row[i] = here * 0.5 + (before + row[i + 1]) * 0.25;
+        before = here;
+      }
+    }
+    if (before) for (let i = 0; i < POINTS; i++) row[i] = row[i] * 0.62 + before[i] * 0.38;
+    bins?.fill(0);
   };
 
-  // The sky follows the clock in config.js: the sun by day, tonight's real moon after dark.
+  // The sky follows the clock in config.js, with tonight's real moon.
   const clock = () => {
     const [h, m] = new Date().toLocaleTimeString("en-GB", { timeZone: SITE.timeZone || undefined, hour: "2-digit", minute: "2-digit" }).split(":");
     return Number(h) + Number(m) / 60;
@@ -99,47 +114,34 @@
   };
 
   let hand = null;  // the cursor
-  let orb = null;   // where the sun or moon is now
+  let orb = null;   // where the moon is now
   const drawSky = (now, top) => {
     const night = hour >= 19 || hour < 6;
     const part = night ? ((hour + 5) % 24) / 11 : (hour - 6) / 13;   // from rising to setting
-    // On wide screens it rises in the space left of the boxes and sets on the right of them.
+    // It crosses the sky twice a day, so it is always up. On wide screens it rises in the space left of the boxes and sets on the right of them.
     const free = (width - 1024) / 2, inside = Math.max(0, free - 80) * ((part * 2) % 1);
     const x = free < 90 ? width * (0.06 + 0.88 * part) : part < 0.5 ? 40 + inside : width - free + 40 + inside;
     const y = top * (1.02 - 0.8 * Math.sin(part * Math.PI)), size = 20;
     // On narrow screens the boxes would cover it, so it only shows before entering.
     const shown = free >= 90 || document.documentElement.classList.contains("waiting");
     orb = shown ? [x, y] : null;
-    // Stars at every hour, day and night: a few bright ones between many faint ones.
+    // Stars at every hour: a few bright ones between many faint ones.
     const stars = Math.round(Math.min(170, Math.max(60, width * top / 5500)));
     for (let i = 0; i < stars; i++) {
       const sx = hash(i + 500) * width, sy = hash(i + 700) * top * 0.96;
-      if (shown && Math.hypot(sx - x, sy - y) < size + (night ? 6 : 22)) continue;   // not on the moon or between the sun's rays
+      if (shown && Math.hypot(sx - x, sy - y) < size + 6) continue;   // not on the moon
       const twinkle = still.matches ? 1 : 0.7 + 0.3 * Math.sin(now / 900 + i * 2.1), bright = i % 9 === 0;
       pen.fillStyle = `rgba(255, 255, 255, ${(bright ? 0.95 : 0.3 + 0.45 * hash(i + 900)) * twinkle})`;
       pen.beginPath();
       pen.arc(sx, sy, bright ? 1.8 : 1.1, 0, Math.PI * 2);
       pen.fill();
     }
-    if (night && free >= 132) drawBear(now, top, free, part < 0.5);
+    if (free >= 132) drawBear(now, top, free, part < 0.5);
     if (!shown) return;
     pen.fillStyle = BLACK;
     pen.beginPath();
     pen.arc(x, y, size, 0, Math.PI * 2);
     pen.fill();
-    if (!night) {
-      pen.strokeStyle = "rgba(255, 255, 255, .5)";
-      pen.lineWidth = 1.5;
-      pen.stroke();
-      pen.beginPath();
-      for (let i = 0; i < 12; i++) {
-        const a = i / 12 * Math.PI * 2, near = size + 7, far = size + (i % 2 ? 11 : 15);
-        pen.moveTo(x + Math.cos(a) * near, y + Math.sin(a) * near);
-        pen.lineTo(x + Math.cos(a) * far, y + Math.sin(a) * far);
-      }
-      pen.stroke();
-      return;
-    }
     const age = moonAge(), right = age < 0.5, bulge = Math.cos(age * Math.PI * 2);
     pen.fillStyle = "rgba(255, 255, 255, .06)";
     pen.fill();
@@ -193,63 +195,6 @@
     }
   };
 
-  // A small bear wanders over the hills. It stops now and then to look around,
-  // and lies down to sleep while you are offline.
-  const walker = { x: 0.03, way: 1, rest: 0, step: 0 };
-  const WALK = 7;   // the row it walks on, counted from the front
-  const walk = (dt) => {
-    if (PAGE.status === "offline") { walker.rest = 1; return; }
-    if (walker.rest > 0) { walker.rest -= dt; return; }
-    // Nobody sees it behind the boxes, so it hurries there and does not stop.
-    const side = Math.abs(walker.x - 0.5) * width, hidden = width > 1100 && side < 500;
-    walker.x += walker.way * dt * (hidden ? 90 : 16) / Math.max(width, 700);
-    if (hidden) { walker.step += dt * 7; return; }
-    walker.step += dt * 7;
-    if (walker.x > 0.98) walker.way = -1;
-    if (walker.x < 0.02) walker.way = 1;
-    if (Math.random() < dt / 14) { walker.rest = 1.5 + Math.random() * 3; if (Math.random() < 0.3) walker.way *= -1; }
-  };
-  const drawWalker = (x, y, slope) => {
-    const asleep = PAGE.status === "offline", swing = walker.rest > 0 ? 0 : Math.sin(walker.step);
-    const nod = asleep ? 6 : walker.rest > 0 ? Math.sin(performance.now() / 500) : Math.abs(swing) * 0.6;
-    pen.save();
-    pen.translate(x, y);
-    pen.rotate(Math.max(-0.5, Math.min(0.5, slope)));
-    pen.scale(walker.way * 1.3, 1.3);
-    const round = (cx, cy, rx, ry = rx) => { pen.beginPath(); pen.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); pen.fill(); };
-    // Twice: a black edge first, so the lines of the hills stay clear of it, then the fur.
-    for (const [color, edge] of [[BLACK, 1.6], ["#6A6A6B", 0]]) {
-      pen.fillStyle = color;
-      if (!asleep) {
-        for (const [leg, side] of [[-8, 1], [-4, -1], [3.5, -1], [7, 1]]) {
-          pen.beginPath();
-          const box = [leg - 2.1 + swing * side * 1.9 - edge, -7 - edge, 4.2 + edge * 2, 7 + edge * 2];
-          if (pen.roundRect) pen.roundRect(...box, 2); else pen.rect(...box);   // Safari before 16
-          pen.fill();
-        }
-      }
-      const low = asleep ? 4 : 0;
-      round(-3.5, -9.5 + low, 8.6 + edge, 6.4 + edge);
-      round(4.5, -10 + low, 6.6 + edge, 6.2 + edge);
-      round(9.4, -18 + nod, 2.3 + edge);
-      round(14.4, -18 + nod, 2.3 + edge);
-      round(12, -13.4 + nod, 5.4 + edge, 5 + edge);
-    }
-    pen.fillStyle = "#B4B4B5";
-    round(15.4, -11.8 + nod, 3, 2.3);
-    pen.fillStyle = BLACK;
-    round(17.4, -12.8 + nod, 1.1, 0.9);
-    if (!asleep) round(12.8, -14.6 + nod, 0.9, 1.1);
-    pen.restore();
-    if (asleep) {
-      pen.save();
-      pen.fillStyle = "rgba(255, 255, 255, .6)";
-      pen.font = '700 12px "Cantarell", sans-serif';
-      pen.fillText("z", x + walker.way * 22, y - 22 - (performance.now() / 120 % 10));
-      pen.restore();
-    }
-  };
-
   // The ground rises a little under the cursor.
   let spot = null, lift = 0;
   addEventListener("pointermove", (event) => {
@@ -276,15 +221,15 @@
       const near = 1 - (r + slide) / (ROWS + 1);         // 0 at the horizon, 1 in front
       if (near <= 0) continue;
       const depth = near * near;
-      const y = top + (height * 1.04 - top) * depth;
-      const tall = height * (0.03 + 0.2 * depth);
+      const y = top + (height * 1.1 - top) * depth;
+      // A new row starts flat, below the screen, and grows as it moves in, so nothing pops up.
+      const grown = Math.min(1, (r + slide) / 5), rise = grown * grown * (3 - 2 * grown);
+      const tall = height * (0.03 + 0.2 * depth) * rise;
       const spread = Math.max(width, 700) * (1.02 + 0.45 * near);
-      const left = (width - spread) / 2;
+      const left = (width - spread) / 2, gap = spread / (POINTS - 1);
       const row = rows[r];
-      const line = new Path2D();
-      const steps = SITE.walkingBear && r === WALK ? [] : null;
       for (let i = 0; i < POINTS; i++) {
-        const x = left + i / (POINTS - 1) * spread;
+        const x = left + i * gap;
         let up = row[i] * tall;
         for (const wave of ripples) {
           const far = Math.hypot(x - wave.x, (y - wave.y) * 2.2);
@@ -295,39 +240,43 @@
           const dx = (x - spot[0]) / 120, dy = (y - spot[1]) / 60, near2 = dx * dx + dy * dy;
           if (near2 < 6) up += Math.exp(-near2) * 22 * lift;
         }
-        line.lineTo(x, y - up);
-        steps?.push([x, y - up]);
+        ys[i] = y - up;
       }
+      // One soft curve through the middles of the points, without corners
+      const line = new Path2D();
+      line.moveTo(left, ys[0]);
+      for (let i = 1; i < POINTS - 1; i++) line.quadraticCurveTo(left + i * gap, ys[i], left + (i + 0.5) * gap, (ys[i] + ys[i + 1]) / 2);
+      line.lineTo(left + spread, ys[POINTS - 1]);
       // Black below the line, so a near hill hides the ones behind it
       const body = new Path2D(line);
-      body.lineTo(left + spread, y + 80);
-      body.lineTo(left, y + 80);
+      body.lineTo(left + spread, y + 2);
+      body.lineTo(left, y + 2);
       pen.fillStyle = BLACK;   // set for every row, whatever was drawn before it
       pen.fill(body);
-      pen.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, near * 5) * (0.07 + 0.25 * near)})`;
+      // Far lines are thin and faint, near ones a little stronger
+      pen.lineWidth = 0.7 + 0.9 * near;
+      pen.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, near * 4) * (0.06 + 0.26 * near)})`;
       pen.stroke(line);
-      if (steps && !still.matches) {
-        const at = walker.x * width, i = Math.max(1, steps.findIndex(([x]) => x >= at));
-        const [x0, y0] = steps[i - 1], [x1, y1] = steps[i];
-        // It stays on its row while the row slides back, so its height is eased.
-        const ground = y0 + (y1 - y0) * Math.min(1, Math.max(0, (at - x0) / (x1 - x0)));
-        walker.y = walker.y === undefined || Math.abs(ground - walker.y) > 60 ? ground : walker.y + (ground - walker.y) * 0.16;
-        walker.slope = (walker.slope || 0) + (Math.atan2(y1 - y0, x1 - x0) - (walker.slope || 0)) * 0.08;
-        drawWalker(at, walker.y + 1, walker.slope);
-      }
     }
   };
 
+  let pace = 14, late = 0, seen = 0;   // milliseconds between two pictures: about 60 a second
   const tick = (now) => {
     requestAnimationFrame(tick);
-    if (now - last < 30) return;   // about 30 pictures a second is plenty here
-    if (SITE.walkingBear) walk(Math.min(0.1, (now - last) / 1000));
+    if (now - last < pace) return;
+    // Too slow for 60 pictures a second over 90 of them? Then 30 even ones look calmer.
+    const gap = now - last;
+    if (pace < 30 && gap < 200) {
+      late += gap;
+      if (++seen === 90) { if (late / seen > 20.5) pace = 30; late = seen = 0; }
+    }
     last = now;
+    hear();
     if (now - born > STEP * 4) born = now - STEP;
     while (now - born >= STEP) {
       born += STEP;
       const row = rows.pop();
-      newRow(row);
+      newRow(row, rows[0]);
       rows.unshift(row);
     }
     for (let i = ripples.length - 1; i >= 0; i--) {
@@ -352,7 +301,7 @@
     if (ripples.length > 4) ripples.shift();
     ripples.push({ x, y, power, start: performance.now(), left: 1 });
   };
-  // Click the sun or the moon and the page turns black on white, or back again.
+  // Click the moon and the page turns black on white, or back again.
   const onOrb = (event) => orb && !event.target.closest?.(".card, button, .egg") &&
     Math.hypot(event.clientX - orb[0], event.clientY - orb[1]) < 32;
   const flip = async () => {
@@ -376,7 +325,7 @@
     if (!event.target.closest(".card, button, .egg")) PAGE.ripple(event.clientX, event.clientY);
   });
 
-  for (const row of [...rows].reverse()) newRow(row);   // oldest first
+  rows.reduceRight((before, row) => { newRow(row, before); return row; }, null);   // oldest first
   new ResizeObserver(resize).observe(canvas);
   if (!still.matches) requestAnimationFrame(tick);
 })();
