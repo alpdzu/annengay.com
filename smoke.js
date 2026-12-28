@@ -100,8 +100,9 @@
   let buffers = [], cols = 0, aspect = 1;
 
   const resize = () => {
-    canvas.width = canvas.clientWidth;
-    canvas.height = canvas.clientHeight;
+    // Half the size is plenty for something this soft, and a quarter of the work.
+    canvas.width = Math.ceil(canvas.clientWidth / 2);
+    canvas.height = Math.ceil(canvas.clientHeight / 2);
     aspect = canvas.width / Math.max(1, canvas.height);
     for (const b of buffers) { gl.deleteTexture(b.texture); gl.deleteFramebuffer(b.target); }
     cols = Math.max(1, Math.round(ROWS * aspect));
@@ -124,6 +125,8 @@
   let mouse = null, brush = null, lastMove = 0, lastFrame = 0, frame = 0;
 
   const tick = (now) => {
+    // Fast screens ask for up to 255 pictures a second; about 70 are enough.
+    if (now - lastFrame < 12) { frame = requestAnimationFrame(tick); return; }
     const dt = Math.min(0.05, (now - lastFrame) / 1000 || 0.016);
     lastFrame = now;
     const time = (now / 1000) % 1000;
@@ -185,6 +188,6 @@
 
   resize();
   new ResizeObserver(() => {
-    if (canvas.clientWidth !== canvas.width || canvas.clientHeight !== canvas.height) resize();
+    if (Math.ceil(canvas.clientWidth / 2) !== canvas.width || Math.ceil(canvas.clientHeight / 2) !== canvas.height) resize();
   }).observe(canvas);
 })();

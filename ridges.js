@@ -338,9 +338,10 @@
   };
 
   const resize = () => {
-    scale = Math.min(devicePixelRatio || 1, 2);
     width = canvas.clientWidth;
     height = canvas.clientHeight;
+    // At most 3.5 million points, about a 1440p screen, or 4K screens would crawl.
+    scale = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3500000 / Math.max(1, width * height)));
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     draw(born + STEP / 2);

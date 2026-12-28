@@ -136,6 +136,38 @@ const PAGE = {};
     }));
   };
 
+  // The record: grooves, two streaks of light, and a round label with the cover on it.
+  const paintRecord = (picture) => {
+    const canvas = $("record"), pen = canvas.getContext("2d"), size = canvas.width, half = size / 2;
+    const circle = (radius, color) => { pen.fillStyle = color; pen.beginPath(); pen.arc(half, half, radius, 0, Math.PI * 2); pen.fill(); };
+    pen.clearRect(0, 0, size, size);
+    circle(half - 1, "#1E1E20");
+    pen.strokeStyle = "#3A3A3C";
+    pen.lineWidth = 2.4;
+    for (let radius = half * 0.45; radius < half - 4; radius += 9.5) { pen.beginPath(); pen.arc(half, half, radius, 0, Math.PI * 2); pen.stroke(); }
+    if (pen.createConicGradient) {   // Safari before 16 goes without the light
+      const light = pen.createConicGradient(40 / 180 * Math.PI - Math.PI / 2, half, half);
+      for (const [at, alpha] of [[0, 0], [0.06, 0], [0.12, 0.3], [0.18, 0], [0.56, 0], [0.62, 0.3], [0.68, 0], [1, 0]]) light.addColorStop(at, `rgba(255, 255, 255, ${alpha})`);
+      circle(half - 1, light);
+    }
+    pen.strokeStyle = "rgba(255, 255, 255, .4)";
+    pen.lineWidth = 4;
+    pen.beginPath();
+    pen.arc(half, half, half - 3, 0, Math.PI * 2);
+    pen.stroke();
+    // The white ring keeps the cover's dark parts from melting into the record.
+    const label = half * 0.44;
+    circle(label, "#FFFFFF");
+    pen.save();
+    pen.beginPath();
+    pen.arc(half, half, label - 5, 0, Math.PI * 2);
+    pen.clip();
+    if (picture) pen.drawImage(picture, half - label, half - label, label * 2, label * 2);
+    else { pen.fillStyle = "#B9B9BA"; pen.fillRect(half, half - label, label, label * 2); }
+    pen.restore();
+    circle(label * 0.07, "#0B0B0C");
+  };
+
   const showAlbum = () => {
     const album = SITE.favoriteAlbum;
     $("album").hidden = !album;
@@ -155,6 +187,7 @@ const PAGE = {};
       words.setAttribute("aria-hidden", "true");
       words.textContent = album.name.split(" ").join("\n");
       cover.replaceChildren(words);
+      paintRecord();
     };
     if (!album.cover) { print(); return; }
     if (cover.querySelector("img")) return;
@@ -162,7 +195,7 @@ const PAGE = {};
     picture.alt = "";
     picture.addEventListener("error", print);
     // The middle of the record shows the same picture.
-    picture.addEventListener("load", () => link.style.setProperty("--label", `url("${picture.src}")`));
+    picture.addEventListener("load", () => paintRecord(picture));
     picture.src = album.cover;
     cover.replaceChildren(picture);
   };
@@ -557,7 +590,10 @@ const PAGE = {};
       pen.fill();
     };
 
-    const tick = () => {
+    let drawn = 0;
+    const tick = (now) => {
+      if (now - drawn < 12) { frame = requestAnimationFrame(tick); return; }   // no need for 255 a second
+      drawn = now;
       const live = analyser && !music.paused && !still.matches;
       const step = 24;
       let start = 0;

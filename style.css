@@ -31,7 +31,7 @@ body {
 /* Black on white, after a click on the sun or moon. Pictures keep their own colors. */
 .flipped { filter: invert(1); background: var(--black); color-scheme: light; }
 .flipped body { background: none; }   /* or it would cover the lines and the sky */
-.flipped :is(.avatar, .eyes, .sleeper img, .cover img, .egg), .flipped .record::after { filter: invert(1); }
+.flipped :is(.avatar, .eyes, .sleeper img, .cover img, .record, .egg) { filter: invert(1); }
 .flipping::view-transition-old(root), .flipping::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* Holds the smoke, behind everything else */
@@ -112,9 +112,9 @@ body {
   min-width: 0;
   padding: 24px;
   border-radius: 24px;
-  background: color-mix(in srgb, var(--black) 80%, transparent);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  /* No blur behind the boxes: the background moves all the time, so the browser would have
+     to blur it again for every picture. In Firefox that took the page from 60 to 17 a second. */
+  background: color-mix(in srgb, var(--black) 97%, transparent);
   box-shadow: inset 0 0 0 1px var(--line);
   text-align: center;
 }
@@ -281,23 +281,8 @@ h1 sup {
 /* The record sticks out by a third, so the pair is centered as one thing */
 .sleeve { position: relative; display: block; height: 100%; aspect-ratio: 1; container-type: inline-size; translate: -16%; color: inherit; transition: translate .7s cubic-bezier(.22, 1, .36, 1); }
 .sleeve:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; border-radius: 4px; }
-.record {
-  position: absolute;
-  inset: 2%;
-  left: 35%;
-  right: -31%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, #0000 68.500%, #FFFFFF66 69.200%),
-    conic-gradient(from 40deg, #0000 0 6%, #FFFFFF4D 12%, #0000 18% 56%, #FFFFFF4D 62%, #0000 68%),
-    repeating-radial-gradient(circle, #3A3A3C 0 1px, #1E1E20 1px 4px);
-  -webkit-mask: radial-gradient(circle, #000 70%, #0000 71%);
-  mask: radial-gradient(circle, #000 70%, #0000 71%);
-}
-.record { transition: translate .7s cubic-bezier(.22, 1, .36, 1); }
-/* The round label in the middle: the cover again, or plain white and grey without one, with
-   the hole on top. The white ring keeps the cover's dark parts from melting into the record. */
-.record::after { content: ""; position: absolute; inset: 28%; border: 2px solid var(--white); border-radius: 50%; background: radial-gradient(circle, var(--black) 0 6%, transparent 7%), var(--label, conic-gradient(from 20deg, var(--white) 0 50%, #B9B9BA 0)) center / cover var(--white); background-origin: border-box; background-clip: padding-box, border-box; }
+/* Painted once by main.js. Turning a finished picture is far less work than turning gradients. */
+.record { position: absolute; top: 2%; left: 35%; width: 96%; height: 96%; border-radius: 50%; transition: translate .7s cubic-bezier(.22, 1, .36, 1); }
 /* Point at the album and the record slides softly out of its sleeve */
 .sleeve:is(:hover, :focus-visible) { translate: -19%; }
 .sleeve:is(:hover, :focus-visible) .record { translate: 14%; }
