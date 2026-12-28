@@ -288,8 +288,6 @@ h1 sup {
   right: -31%;
   border-radius: 50%;
   background:
-    radial-gradient(circle, var(--black) 0 3%, transparent 3.500%),
-    conic-gradient(from 20deg, var(--white) 0 50%, #B9B9BA 0) center / 34% 34% no-repeat,
     radial-gradient(circle, #0000 68.500%, #FFFFFF66 69.200%),
     conic-gradient(from 40deg, #0000 0 6%, #FFFFFF4D 12%, #0000 18% 56%, #FFFFFF4D 62%, #0000 68%),
     repeating-radial-gradient(circle, #3A3A3C 0 1px, #1E1E20 1px 4px);
@@ -297,8 +295,9 @@ h1 sup {
   mask: radial-gradient(circle, #000 70%, #0000 71%);
 }
 .record { transition: translate .7s cubic-bezier(.22, 1, .36, 1); }
-/* The cover again, on the round label in the middle, with the hole on top */
-.record::after { content: ""; position: absolute; inset: 29%; border-radius: 50%; background: radial-gradient(circle, var(--black) 0 7%, transparent 8%), var(--label, none) center / cover; }
+/* The round label in the middle: the cover again, or plain white and grey without one, with
+   the hole on top. The white ring keeps the cover's dark parts from melting into the record. */
+.record::after { content: ""; position: absolute; inset: 28%; border: 2px solid var(--white); border-radius: 50%; background: radial-gradient(circle, var(--black) 0 6%, transparent 7%), var(--label, conic-gradient(from 20deg, var(--white) 0 50%, #B9B9BA 0)) center / cover var(--white); background-origin: border-box; background-clip: padding-box, border-box; }
 /* Point at the album and the record slides softly out of its sleeve */
 .sleeve:is(:hover, :focus-visible) { translate: -19%; }
 .sleeve:is(:hover, :focus-visible) .record { translate: 14%; }
