@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, pinned so a changed tag cannot run other code here
       - run: |
           cp tf2.json previous.json
           if git fetch --depth=1 origin data; then git show FETCH_HEAD:tf2.json > previous.json; fi
